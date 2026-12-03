@@ -11,19 +11,19 @@ interface Props {
 const { issuer, logo, label = `${issuer} logo` } = Astro.props;
 
 const simpleIconMap: Record<string, string> = {
-  GitHub: 'github',
   Anthropic: 'anthropic',
   Databricks: 'databricks',
   Meta: 'meta',
   Oracle: 'oracle',
+  Snowflake: 'snowflake',
 };
 
 const brandColorVarMap: Record<string, string> = {
-  GitHub: '--issuer-github',
   Anthropic: '--issuer-anthropic',
   Databricks: '--issuer-databricks',
   Meta: '--issuer-meta',
   Oracle: '--issuer-oracle',
+  Snowflake: '--issuer-snowflake',
   Certiport: '--issuer-certiport',
 };
 
@@ -72,11 +72,11 @@ const colorVar = brandColorVarMap[issuer] ?? '--color-text-secondary';
 
 <style>
   .issuer-logo {
-    --issuer-github: #ffffff;
     --issuer-anthropic: #d4a574;
     --issuer-databricks: #ff3621;
     --issuer-meta: #0866ff;
     --issuer-oracle: #f80000;
+    --issuer-snowflake: #29b5e8;
     --issuer-certiport: #fabd2f;
 
     display: inline-flex;

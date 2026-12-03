@@ -4,7 +4,7 @@ import CertCard from '../components/CertCard.astro';
 import IssuerLogo from '../components/IssuerLogo.astro';
 import { certificates } from '../data/certificates';
 
-const groupedIssuers = new Set(['GitHub', 'Microsoft', 'Meta']);
+const groupedIssuers = new Set(['Meta', 'Anthropic']);
 
 type CertificateItem =
   | { type: 'group'; issuer: string; issuerLogo?: string; certificates: typeof certificates }

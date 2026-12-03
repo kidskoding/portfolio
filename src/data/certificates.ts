@@ -1,5 +1,10 @@
-import microsoftLogo from '../assets/microsoft-logo.jpg';
-import servicenowLogo from '../assets/servicenow.png';
+import googleLogo from '../assets/google-logo.svg';
+import ibmLogo from '../assets/ibm-logo.svg';
+
+export interface CertificateFile {
+  name: string;
+  href: string;
+}
 
 export interface Certificate {
   id: string;
@@ -7,63 +12,61 @@ export interface Certificate {
   issuer: string;
   issuerLogo?: string;
   issuedDate: string;
-  pdfPath?: string;
+  files: CertificateFile[];
   skills: string[];
 }
 
-const certificatePdfMap = (() => {
-  const raw = import.meta.env.PUBLIC_CERTIFICATE_PDFS;
-  if (!raw) return {} as Record<string, string>;
-
-  try {
-    const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== 'object') return {} as Record<string, string>;
-
-    return Object.fromEntries(
-      Object.entries(parsed).filter(
-        (entry): entry is [string, string] => typeof entry[1] === 'string' && entry[1].trim().length > 0,
-      ),
-    );
-  } catch {
-    return {} as Record<string, string>;
-  }
-})();
-
-const resolveCertificatePdfPath = (id: string): string | undefined => certificatePdfMap[id];
-
 export const certificates: Certificate[] = [
   {
-    id: 'github-actions',
-    name: 'Automate development tasks by using GitHub Actions',
-    issuer: 'GitHub',
-    issuedDate: 'Apr 2026',
-    pdfPath: resolveCertificatePdfPath('github-actions'),
-    skills: ['GitHub', 'GitHub Actions'],
+    id: 'ibm-watsonx',
+    name: 'watsonx: Technical Essentials',
+    issuer: 'IBM',
+    issuerLogo: ibmLogo.src,
+    issuedDate: 'Jul 2026',
+    files: [
+      { name: 'watsonx: Technical Essentials', href: '/certs/watsonxTechnicalEssentials_Badge20260727-21-e0qbsa.pdf' },
+    ],
+    skills: ['IBM watsonx', 'Generative AI'],
   },
   {
-    id: 'microsoft-ai-agent',
-    name: 'Microsoft Applied Skills: Create an AI agent',
-    issuer: 'Microsoft',
-    issuerLogo: microsoftLogo.src,
-    issuedDate: 'Apr 2026',
-    pdfPath: resolveCertificatePdfPath('microsoft-ai-agent'),
-    skills: ['Microsoft Azure'],
+    id: 'anthropic-ai-fluency',
+    name: 'AI Fluency: Framework & Foundations',
+    issuer: 'Anthropic',
+    issuedDate: 'Jul 2026',
+    files: [{ name: 'AI Fluency: Framework & Foundations', href: '/certs/ai-fluency-foundations.pdf' }],
+    skills: ['AI Fluency'],
   },
   {
-    id: 'servicenow-admin',
-    name: 'ServiceNow Administration Fundamentals',
-    issuer: 'ServiceNow',
-    issuerLogo: servicenowLogo.src,
-    issuedDate: 'Apr 2026',
-    pdfPath: resolveCertificatePdfPath('servicenow-admin'),
-    skills: ['ServiceNow'],
+    id: 'anthropic-claude-101',
+    name: 'Claude 101',
+    issuer: 'Anthropic',
+    issuedDate: 'Jul 2026',
+    files: [{ name: 'Claude 101', href: '/certs/claude-101-cert.pdf' }],
+    skills: ['Claude'],
+  },
+  {
+    id: 'google-ai-fundamentals',
+    name: 'AI Fundamentals',
+    issuer: 'Google',
+    issuerLogo: googleLogo.src,
+    issuedDate: 'Jul 2026',
+    files: [{ name: 'AI Fundamentals', href: '/certs/google-ai-fundamentals.pdf' }],
+    skills: ['Artificial Intelligence'],
+  },
+  {
+    id: 'snowflake-data-engineering',
+    name: 'Snowflake Data Engineering Professional Certificate',
+    issuer: 'Snowflake',
+    issuedDate: 'May 2026',
+    files: [{ name: 'Snowflake Data Engineering', href: '/certs/snowflake-de.pdf' }],
+    skills: ['Snowflake', 'Data Engineering'],
   },
   {
     id: 'claude-code',
     name: 'Claude Code in Action',
     issuer: 'Anthropic',
     issuedDate: 'Mar 2026',
-    pdfPath: resolveCertificatePdfPath('claude-code'),
+    files: [{ name: 'Claude Code in Action', href: '/certs/anirudh-konidala-claude-code-in-action.jpg' }],
     skills: ['Claude Code'],
   },
   {
@@ -71,7 +74,7 @@ export const certificates: Certificate[] = [
     name: 'AI Agent Fundamentals',
     issuer: 'Databricks',
     issuedDate: 'Jan 2026',
-    pdfPath: resolveCertificatePdfPath('databricks-ai-agents'),
+    files: [{ name: 'AI Agent Fundamentals', href: '/certs/databricks-ai-agents-cert.pdf' }],
     skills: ['Databricks'],
   },
   {
@@ -79,7 +82,13 @@ export const certificates: Certificate[] = [
     name: 'Meta Front End Development Capstone',
     issuer: 'Meta',
     issuedDate: 'Aug 2024',
-    pdfPath: resolveCertificatePdfPath('meta-frontend'),
+    files: [
+      { name: 'Introduction to Front-End Development', href: '/certs/coursera-intro-to-front-end.pdf' },
+      { name: 'Programming with JavaScript', href: '/certs/coursera-meta-js.pdf' },
+      { name: 'HTML and CSS in depth', href: '/certs/coursera-html-css-advanced.pdf' },
+      { name: 'React Basics', href: '/certs/coursera-meta-reactbasics.pdf' },
+      { name: 'Advanced React', href: '/certs/coursera-meta-reactadvanced.pdf' },
+    ],
     skills: ['Front-End Development', 'HTML', 'Cascading Style Sheets (CSS)', 'React.js', 'Git', 'JavaScript'],
   },
   {
@@ -87,7 +96,10 @@ export const certificates: Certificate[] = [
     name: 'Meta Backend Development Capstone',
     issuer: 'Meta',
     issuedDate: 'Aug 2024',
-    pdfPath: resolveCertificatePdfPath('meta-backend'),
+    files: [
+      { name: 'Programming in Python', href: '/certs/coursera-python.pdf' },
+      { name: 'Version Control', href: '/certs/coursera-version-control.pdf' },
+    ],
     skills: ['Python', 'Back-End Web Development'],
   },
   {
@@ -95,7 +107,7 @@ export const certificates: Certificate[] = [
     name: 'Oracle Certified Associate, Java SE 8 Programmer',
     issuer: 'Oracle',
     issuedDate: 'Jul 2024',
-    pdfPath: resolveCertificatePdfPath('oracle-java'),
+    files: [{ name: 'Oracle Certified Associate, Java SE 8 Programmer', href: '/certs/OCA-certificate.pdf' }],
     skills: ['Java', 'Computer Science'],
   },
   {
@@ -103,7 +115,7 @@ export const certificates: Certificate[] = [
     name: 'Java IT Specialist',
     issuer: 'Certiport',
     issuedDate: 'May 2022',
-    pdfPath: resolveCertificatePdfPath('certiport-java'),
+    files: [],
     skills: ['Java', 'Computer Science'],
   },
 ];
