@@ -12,9 +12,7 @@ import { shellPrompt } from './src/lib/shell-prompt.mjs';
 
 import solidJs from '@astrojs/solid-js';
 
-// Upstream maps markup.deleted to orange; use each flavor's Catppuccin red like git gutters.
-// Upstream also italicizes comments, keywords and parameters; code blocks stay upright.
-const tweak = (theme, red) => ({
+const tweak = (theme = catppuccinMacchiato, red = '') => ({
   ...theme,
   tokenColors: theme.tokenColors?.map((rule) => {
     const settings = { ...rule.settings };
@@ -24,8 +22,6 @@ const tweak = (theme, red) => ({
   }),
 });
 
-// One block per flavor: macchiato colors inline, the others as --shiki-<flavor> variables that
-// global.css swaps in when :colorscheme puts that flavor's class on <html>
 const codeThemes = {
   latte: tweak(catppuccinLatte, '#d20f39'),
   frappe: tweak(catppuccinFrappe, '#e78284'),
@@ -33,7 +29,6 @@ const codeThemes = {
   mocha: tweak(catppuccinMocha, '#f38ba8'),
 };
 
-// https://astro.build/config
 export default defineConfig({
   site: 'https://anirudh-konidala.vercel.app',
   redirects: { '/blog/vscode-to-neovim': '/blog/why-i-use-neovim-with-ai', '/license': '/credits' },

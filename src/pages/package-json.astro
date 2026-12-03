@@ -7,8 +7,6 @@ const k = (s: string) => `<span class="j-key">"${esc(s)}"</span>`;
 const s = (s: string) => `<span class="j-str">"${esc(s)}"</span>`;
 const p = (s: string) => `<span class="j-punct">${s}</span>`;
 
-// The real package.json, read at build time and laid out the way JSON.stringify(pkg, null, 2) writes it,
-// so the buffer always shows the versions the site is actually built with
 function render(value: unknown, depth: number): string {
   if (typeof value === 'string') return s(value);
   if (value === null || typeof value !== 'object') return esc(String(value));

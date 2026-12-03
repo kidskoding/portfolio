@@ -28,7 +28,6 @@ const buffers: Tab[] = [
   { path: '/contact', file: 'contact.astro', icon: 'astro' },
   { path: '/credits', file: 'credits.astro', icon: 'astro' },
 ];
-// buffers with a dir live in that explorer folder, not at the top of src/
 const treeFiles = buffers.filter((b) => !b.dir);
 const blogIndex = buffers.find((b) => b.path === '/blog') as Tab;
 type TabIcon = Tab['icon'];
@@ -71,7 +70,6 @@ const tabs: Tab[] = [
   ...posts.map((post): Tab => ({ path: `/blog/${post.id}`, file: `${post.id}.mdx`, icon: 'mdx' })),
   ...projects.map((project): Tab => ({ path: `/projects/${project.id}`, file: `${project.id}.mdx`, icon: 'mdx' })),
 ];
-// package.json sits at the repo root and health:// is a scratch buffer, so neither is under src/
 const inSrc = activeIcon !== 'json' && activeIcon !== 'checkhealth';
 ---
 
@@ -165,7 +163,6 @@ const inSrc = activeIcon !== 'json' && activeIcon !== 'checkhealth';
     line-height: 1.4;
     cursor: pointer;
   }
-  /* Titlebar flavor picker (nvim/ColorschemeMenu.tsx), mirrored from the Explorer button on the right */
   .nvim-scheme {
     position: absolute;
     right: 8px;
@@ -223,7 +220,6 @@ const inSrc = activeIcon !== 'json' && activeIcon !== 'checkhealth';
     font-size: var(--text-sm);
     cursor: pointer;
   }
-  /* PmenuSel colors, like the command line's completion popup */
   .nvim-scheme-menu button:hover,
   .nvim-scheme-menu button:focus-visible {
     background: var(--color-nvim-bg3);
@@ -258,7 +254,6 @@ const inSrc = activeIcon !== 'json' && activeIcon !== 'checkhealth';
   .scheme-chips > span:nth-child(4) {
     background: var(--catppuccin-color-blue);
   }
-  /* Highlight follows the shell's tree state, which is right in the server HTML, so it never flickers on navigation */
   .nvim-tree-trigger:hover,
   .nvim-shell.tree-drawer-open .nvim-tree-trigger {
     color: var(--color-nvim-yellow);
@@ -467,7 +462,6 @@ const inSrc = activeIcon !== 'json' && activeIcon !== 'checkhealth';
   .icon-mdx {
     color: var(--color-devicon-mdx);
   }
-  /* package.json is the only JSON buffer; devicons colors it by filename */
   .icon-json {
     color: var(--color-devicon-package-json);
   }
@@ -475,7 +469,6 @@ const inSrc = activeIcon !== 'json' && activeIcon !== 'checkhealth';
     color: var(--color-devicon-checkhealth);
   }
 
-  /* While the home intro shows, index.astro is a fresh [No Name] buffer, like nvim right after launch */
   .noname-label,
   .noname-text {
     display: none;
@@ -572,7 +565,6 @@ const inSrc = activeIcon !== 'json' && activeIcon !== 'checkhealth';
     --sl-mode: var(--color-nvim-orange);
   }
 
-  /* lualine layout: a/z take the mode color, b/y bg3, c/x bg2 */
   .sl-a,
   .sl-b,
   .sl-c,
@@ -680,9 +672,6 @@ const inSrc = activeIcon !== 'json' && activeIcon !== 'checkhealth';
     color: var(--color-nvim-fg);
   }
 
-  /* cmdheight=1: the row always exists under the statusline, empty until the command line or a message fills it.
-     The row itself is never [hidden]: Tailwind preflight's layered [hidden] { display: none !important } can't be
-     overridden from here, so hiding toggles the inner .nvim-cmdline instead. */
   .nvim-cmdline-row {
     height: 22px;
     flex-shrink: 0;
@@ -721,11 +710,9 @@ const inSrc = activeIcon !== 'json' && activeIcon !== 'checkhealth';
   .cmd-msg.error {
     color: var(--color-nvim-red);
   }
-  /* The empty cmdheight row is clickable: it opens the command line, the mouse equivalent of : */
   .nvim-cmdline-row:has(> .nvim-cmdline[hidden]) {
     cursor: text;
   }
-  /* wildoptions=pum: completion popup above the command line */
   .cmd-pum {
     position: absolute;
     bottom: 100%;
@@ -821,7 +808,6 @@ const inSrc = activeIcon !== 'json' && activeIcon !== 'checkhealth';
   }
 
   @media (max-width: 760px) {
-    /* The trigger sits in the flow here, so the title starts after it whatever the button's width */
     .nvim-titlebar {
       display: flex;
       align-items: center;
@@ -835,7 +821,6 @@ const inSrc = activeIcon !== 'json' && activeIcon !== 'checkhealth';
       transform: none;
       flex-shrink: 0;
     }
-    /* Last in the flow, pushed to the right edge; the swatch alone keeps the title room on phones */
     .nvim-scheme {
       position: relative;
       right: auto;
@@ -860,7 +845,6 @@ const inSrc = activeIcon !== 'json' && activeIcon !== 'checkhealth';
       min-height: 31px;
     }
 
-    /* Long names ellipsize inside the tab so the icon and close button never get clipped */
     .buf-name {
       display: inline-block;
       max-width: 18ch;

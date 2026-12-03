@@ -2,9 +2,6 @@ import { createEffect, createSignal, For, on } from 'solid-js';
 import { COLORSCHEMES, hideCmdline, openCmdline, runCommand } from '../../lib/nvim-actions';
 import { cmd } from '../../lib/nvim-store';
 
-// Ex commands the completion popup offers: built-ins first, then plugin user commands, the order nvim lists them.
-// takesArg ones fill the line and wait for an argument instead of running on click; args lists the ones to complete.
-// Add new ones to runCommand in lib/nvim-actions.ts too.
 type Item = { name: string; takesArg?: boolean; args?: string[]; label?: string };
 const COMMANDS: Item[] = [
   { name: 'bdelete' },
@@ -22,15 +19,12 @@ const COMMANDS: Item[] = [
   { name: 'Telescope' },
 ];
 
-// cmdheight=1: the row always shows under the statusline; only the inner command line toggles hidden
 export default function Cmdline() {
   let input: HTMLInputElement | undefined;
   let pum: HTMLUListElement | undefined;
-  // wildmenu state: what was typed before Tab, and which match is selected (-1 = the typed text itself)
   const [typed, setTyped] = createSignal('');
   const [index, setIndex] = createSignal(-1);
   const [matches, setMatches] = createSignal<Item[]>([]);
-  // index -1 before any Tab leaves aria-selected off every item, as nvim shows no selection yet
   const [cycled, setCycled] = createSignal(false);
 
   function hidePum() {
@@ -38,7 +32,6 @@ export default function Cmdline() {
     setIndex(-1);
     setCycled(false);
   }
-  // Completes the command name; after a space, the argument of a command that lists args (:colo<Space> gives the schemes)
   function renderPum() {
     if (!input) return;
     setTyped(input.value);
@@ -61,7 +54,6 @@ export default function Cmdline() {
   function selectPum(next: number) {
     const list = matches();
     if (!input || !list.length) return;
-    // Cycling past either end lands back on the typed text, like <Tab> in nvim's wildmenu
     const span = list.length + 1;
     const i = ((((next + 1) % span) + span) % span) - 1;
     setIndex(i);
@@ -75,7 +67,6 @@ export default function Cmdline() {
     if (!match.takesArg) return runCommand(match.name);
     input.value = `${match.name} `;
     input.focus();
-    // Opens the argument list right away (:colorscheme's names), so a click can finish the command
     renderPum();
   }
 
@@ -103,7 +94,6 @@ export default function Cmdline() {
       (event.key === 'Tab' && event.shiftKey) || event.key === 'ArrowUp' || (event.ctrlKey && event.key === 'p');
     if (prev || next) {
       event.preventDefault();
-      // <Tab> with the popup closed (after an edited argument, say) reopens it for the current text
       if (!matches().length) renderPum();
       selectPum(index() + (prev ? -1 : 1));
       return;
@@ -124,7 +114,6 @@ export default function Cmdline() {
   };
 
   return (
-    // The empty row (or a message in it) opens : on click, the mouse equivalent of typing it
     <div
       class="nvim-cmdline-row"
       onClick={(event) => {
@@ -158,7 +147,6 @@ export default function Cmdline() {
           role="listbox"
           aria-label="Command completion"
           hidden={!matches().length}
-          // Keep focus in the command line while clicking a completion item
           onMouseDown={(event) => event.preventDefault()}
         >
           <For each={matches()}>

@@ -12,7 +12,6 @@ interface Props {
 const SAFE_DEFAULT = 1;
 const SAFE_MAX = 10;
 
-// The figure, its view tabs and the simulator slider are Solid; Chart.js draws the canvas (lib/charts.ts)
 export default function ChartFigure(props: Props) {
   let fig: HTMLElement | undefined;
   let canvas: HTMLCanvasElement | undefined;
@@ -21,7 +20,6 @@ export default function ChartFigure(props: Props) {
   const [safeCount, setSafeCount] = createSignal(SAFE_DEFAULT);
   const [stats, setStats] = createSignal('');
 
-  // Set once Chart.js has drawn; the view tabs and slider call it to redraw in place
   let redrawView: (key: string) => void = () => {};
   let redrawSafe: (count: number) => void = () => {};
 
@@ -32,7 +30,6 @@ export default function ChartFigure(props: Props) {
       disposed = true;
       chart?.destroy();
     });
-    // charts.ts reads theme colors at import, so it loads in the browser only
     void import('../../lib/charts').then(({ Chart, chartConfig, dumbbellView, simulatorView }) => {
       if (disposed || !fig || !canvas) return;
       const options = { ...props.options, narrow: fig.clientWidth < 560 };

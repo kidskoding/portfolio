@@ -7,13 +7,11 @@ interface Group {
   label: string;
 }
 
-// Each group's tiles arrive as a named slot (panel-<key>), server-rendered by ProjectCard.astro for its images
 type Props = { groups: Group[] } & Record<string, JSX.Element | Group[]>;
 
 const G_TIMEOUT = 600;
 const slotProp = (key: string) => `panel${key[0].toUpperCase()}${key.slice(1)}`;
 
-// Gallery tabs, the tile filter and the tile cursor; NvimChrome's vim layer yields these keys via data-vim-layer="grid"
 export default function ProjectsGallery(props: Props) {
   const [active, setActive] = createSignal(props.groups[0].key);
   const [query, setQuery] = createSignal('');
@@ -33,7 +31,6 @@ export default function ProjectsGallery(props: Props) {
     tiles[cursor].classList.add('tile-cursor');
   };
 
-  // Tiles are slot markup, so their visibility is set on the elements rather than rendered
   const applyFilter = () => {
     const q = query().trim().toLowerCase();
     let shown = 0;
@@ -61,7 +58,6 @@ export default function ProjectsGallery(props: Props) {
     updateQuery('');
   };
 
-  // Mouse users leave focus on a tab; vim motions reclaim it so Enter opens the cursor tile
   function releaseButtonFocus() {
     const focused = document.activeElement as HTMLElement | null;
     if (focused && focused !== document.body && focused.closest('.tab-btn')) focused.blur();

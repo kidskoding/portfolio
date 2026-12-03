@@ -4,7 +4,6 @@ import type { Tab } from '../../lib/nvim-actions';
 import { drawerOpen, isDrawer, openDrawer } from '../../lib/nvim-store';
 
 interface Props {
-  // top-level files under src/, then the blog index that heads blog-posts/
   files: Tab[];
   blogIndex: Tab;
   posts: string[];
@@ -12,7 +11,6 @@ interface Props {
   currentPath: string;
 }
 
-// Folder open state per session, like nvim-tree remembering expanded dirs
 function useFolder(key: string, initial: boolean) {
   const [open, setOpen] = createSignal(initial);
   onMount(() => {
@@ -38,7 +36,6 @@ export default function Explorer(props: Props) {
     onCleanup(() => document.removeEventListener('keydown', onKeyDown));
   });
 
-  // Picking a file in the drawer closes it, as the page underneath is what was asked for
   const closeDrawerOnPick = () => {
     if (isDrawer()) openDrawer(false);
   };

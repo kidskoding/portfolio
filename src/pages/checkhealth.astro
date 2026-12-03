@@ -2,8 +2,6 @@
 import Layout from '../layouts/Layout.astro';
 import { dependencies } from '../../package.json';
 
-// The site's colophon, laid out like the buffer nvim's :checkhealth opens:
-// a reversed title band per section, `Heading ~` subsections, and OK / WARNING / plain lines.
 type Line = { level: 'ok' | 'warn' | 'info'; text: string; advice?: string[] };
 type Check = { heading: string; lines: Line[] };
 type Section = { name: string; checks: Check[] };
@@ -189,7 +187,6 @@ const sections: Section[] = [
     margin-top: 1.7em;
   }
 
-  /* healthSectionDelim is gui=reverse: the title line is a full-width band of Normal reversed */
   .health-title {
     margin: 0;
     padding: 0 1ch;
@@ -203,7 +200,6 @@ const sections: Section[] = [
     margin-top: 1.7em;
   }
 
-  /* `Heading ~` is helpHeader; the trailing ~ is concealed in nvim */
   .health-heading {
     margin: 0;
     font-size: inherit;

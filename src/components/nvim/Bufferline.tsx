@@ -11,32 +11,26 @@ interface Props {
 export default function Bufferline(props: Props) {
   let bar: HTMLDivElement | undefined;
   const byPath = new Map(props.tabs.map((tab) => [tab.path, tab]));
-  // The server knows only this page's buffer; the opened list lives in sessionStorage, so it shows after mount
   const [ready, setReady] = createSignal(false);
   const shown = () => (ready() ? visiblePaths() : [props.currentPath]).flatMap((path) => byPath.get(path) ?? []);
 
   onMount(() => {
     setTabs(props.tabs);
     setCurrentPath(props.currentPath);
-    // Visiting a page opens its buffer (like editing a file in vim)
     let list = readOpened();
     if (props.currentPath === '/' && introOn()) {
-      // The [No Name] intro is not a buffer yet: opening a file replaces it, like :e from an untouched nvim launch.
-      // index.astro is recorded once a key clears the intro (IntroGate.tsx).
       list = list.filter((path) => path !== '/');
     } else if (byPath.has(props.currentPath) && !list.includes(props.currentPath)) {
       list = [...list, props.currentPath];
     }
     setOpened(list);
     setReady(true);
-    // after the batched render above inserts the other tabs, still before paint
     queueMicrotask(() =>
       bar?.querySelector('.nvim-buffer.active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }),
     );
 
     if (!bar) return;
     const el = bar;
-    // A vertical wheel scrolls the overflowing tabs sideways
     const onWheel = (e: WheelEvent) => {
       if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
       if (el.scrollWidth <= el.clientWidth) return;

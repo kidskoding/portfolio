@@ -1,7 +1,5 @@
 import { onCleanup, onMount } from 'solid-js';
 
-// .glow-card's radial highlight (global.css) follows the pointer through --mouse-x/--mouse-y.
-// One delegated listener covers every card on every page, whichever card component rendered it.
 export default function GlowCards() {
   onMount(() => {
     const onMove = (event: MouseEvent) => {

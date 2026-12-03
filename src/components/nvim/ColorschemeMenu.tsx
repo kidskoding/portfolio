@@ -5,7 +5,6 @@ import { flavor, setFlavor } from '../../lib/nvim-store';
 const FLAVORS = ['latte', 'frappe', 'macchiato', 'mocha'];
 const LABELS: Record<string, string> = { latte: 'Latte', frappe: 'Frappé', macchiato: 'Macchiato', mocha: 'Mocha' };
 
-// Titlebar flavor picker: the mouse equivalent of :colorscheme catppuccin-<flavor>
 export default function ColorschemeMenu() {
   const [open, setOpen] = createSignal(false);
   let root: HTMLDivElement | undefined;
@@ -51,7 +50,6 @@ export default function ColorschemeMenu() {
                   setOpen(false);
                 }}
               >
-                {/* The flavor class scopes catppuccin's variables, so each row shows its own palette */}
                 <span class={`scheme-chips ${name}`} aria-hidden="true">
                   <span />
                   <span />

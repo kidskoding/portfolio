@@ -22,7 +22,6 @@ export async function GET(context: APIContext) {
         description: post.data.description,
         pubDate: post.data.pubDate,
         link: `/blog/${post.id}/`,
-        // Feed readers have no base URL, so root-relative image and link paths must be absolute
         content: html.replace(/(src|href)="\/(?!\/)/g, `$1="${site.origin}/`),
       };
     }),

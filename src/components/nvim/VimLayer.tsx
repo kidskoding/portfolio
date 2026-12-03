@@ -14,7 +14,6 @@ import {
 import { cmd, helpOpen, pending, telescopeOpen, toggleTree } from '../../lib/nvim-store';
 
 const LINE_STEP = 60;
-// Keys the projects gallery handles itself when its <main> sets data-vim-layer="grid"
 const GRID_KEYS = ['h', 'j', 'k', 'l', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].concat([
   'Enter',
   'g',
@@ -26,15 +25,12 @@ const GRID_KEYS = ['h', 'j', 'k', 'l', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'Arr
   '3',
 ]);
 
-// Site-wide vim keys: scrolling, buffers, leader mappings, the command line, and a card cursor over the page's
-// [data-vim-item] elements. Renders nothing; the page content it moves through is server-rendered.
 export default function VimLayer() {
   onMount(() => {
     const editor = () => document.querySelector<HTMLElement>('.nvim-editor');
     const scrollBy = (top: number) => editor()?.scrollBy({ top, behavior: 'auto' });
     const scrollTo = (top: number) => editor()?.scrollTo({ top, behavior: 'auto' });
 
-    // Item cursor: hjkl step between marked cards instead of scrolling by line
     const items = () =>
       [...document.querySelectorAll<HTMLElement>('[data-vim-item]')].filter(
         (el) => !el.hidden && el.offsetParent !== null,
@@ -58,8 +54,6 @@ export default function VimLayer() {
       paint();
       reveal();
     }
-    // Rows are detected from layout so a 2-column grid and a 1-column list both
-    // feel right: j/k go to the nearest card in the row below/above.
     function moveRow(dir: 1 | -1) {
       const list = items();
       if (!list.length) return;
@@ -141,7 +135,6 @@ export default function VimLayer() {
 
     function onKeyDown(event: KeyboardEvent) {
       const target = event.target as HTMLElement;
-      // The command line handles its own keys (Cmdline.tsx)
       if (target.id === 'nvim-cmdline-input') return;
       if (cmd().kind === 'message') {
         hideCmdline();
@@ -193,7 +186,6 @@ export default function VimLayer() {
 
       const list = items();
       if (list.length) {
-        // Enter on a focused link/button keeps its native behaviour.
         const nativeEnter = event.key === 'Enter' && Boolean(target.closest?.('a, button, summary'));
         switch (event.key) {
           case 'j':
@@ -278,7 +270,6 @@ export default function VimLayer() {
       }
     }
 
-    // Any element with data-nvim-cmd runs that command on click, the same as typing it after :
     function onClick(event: MouseEvent) {
       const command = (event.target as HTMLElement).closest?.<HTMLElement>('[data-nvim-cmd]')?.dataset.nvimCmd;
       if (command) runCommand(command);
@@ -302,7 +293,6 @@ export default function VimLayer() {
       document.removeEventListener('selectionchange', refreshMode);
     });
 
-    // Mounted once per page, so this is the page-load reset
     setPending('');
     refreshMode();
     paint();

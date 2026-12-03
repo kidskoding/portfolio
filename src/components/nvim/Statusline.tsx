@@ -4,10 +4,8 @@ import { toggleHelp } from '../../lib/nvim-actions';
 import { mode, pending } from '../../lib/nvim-store';
 
 interface Props {
-  // file name shown in section c (health:// keeps its scheme)
   file: string;
   icon: 'astro' | 'mdx' | 'json' | 'checkhealth';
-  // the index buffer doubles as [No Name] while the intro shows
   isIndex: boolean;
 }
 
@@ -41,7 +39,6 @@ export default function Statusline(props: Props) {
         master
       </div>
       <div class="sl-c">
-        {/* LazyVim's lualine_c: the filetype icon (icon_only) right before the file name; [No Name] has none */}
         <span class={`sl-ft-icon sl-c-icon icon-${props.icon}${props.isIndex ? ' file-label' : ''}`} aria-hidden="true">
           {devicons[props.icon]}
         </span>

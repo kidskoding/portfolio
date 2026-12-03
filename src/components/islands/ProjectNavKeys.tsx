@@ -5,7 +5,6 @@ import { telescopeOpen } from '../../lib/nvim-store';
 
 const BRACKET_TIMEOUT = 600;
 
-// Project case study: [[ / ]] step to the previous / next project, - goes up to the gallery
 export default function ProjectNavKeys() {
   onMount(() => {
     const nav = document.querySelector<HTMLElement>('.project-nav');

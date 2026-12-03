@@ -11,10 +11,6 @@ export interface Certificate {
   skills: string[];
 }
 
-// Keep certificate PDF paths out of source control by setting:
-// PUBLIC_CERTIFICATE_PDFS='{"cert-id":"/certificates/file.pdf"}' (local files)
-// or external URLs like 'https://.../file.pdf' in `.env`/production env vars.
-// `public/certificates/` is gitignored so PDFs stay out of GitHub.
 const certificatePdfMap = (() => {
   const raw = import.meta.env.PUBLIC_CERTIFICATE_PDFS;
   if (!raw) return {} as Record<string, string>;

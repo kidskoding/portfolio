@@ -16,7 +16,6 @@ interface Props {
 
 const { title = 'Portfolio', description, image, type = 'website', publishedTime } = Astro.props;
 const currentPath = Astro.url.pathname;
-// Social previews (LinkedIn, X, Slack) need absolute URLs
 const canonicalUrl = new URL(currentPath, Astro.site);
 const imageUrl = image ? new URL(image, Astro.site) : undefined;
 
@@ -60,7 +59,6 @@ const projects = (await getCollection('projects', ({ data }) => import.meta.env.
     {description && <meta name="twitter:description" content={description} />}
     {imageUrl && <meta name="twitter:image" content={imageUrl} />}
     <ClientRouter />
-    <!-- :colorscheme choice (lib/nvim-actions.ts), applied before paint and again after each soft navigation swaps <html> -->
     <script is:inline>
       (() => {
         if (window.__colorscheme) return;
@@ -121,19 +119,14 @@ const projects = (await getCollection('projects', ({ data }) => import.meta.env.
             },
           );
         });
-        // GSAP now holds every element at its from-state, so the swap-time hide can lift
         delete document.documentElement.dataset.entering;
       }
 
-      // A soft navigation paints the new page before astro:page-load starts GSAP; keep [data-animate]
-      // hidden until then so content does not show, blink to opacity 0 and fade back in
       document.addEventListener('astro:before-swap', (e) => {
         e.newDocument.documentElement.dataset.entering = 'true';
       });
 
       initAnimations();
-      // Run after the View Transition update callback finishes (not `astro:after-swap`),
-      // so GSAP does not mutate the DOM during `startViewTransition` — avoids InvalidStateError.
       document.addEventListener('astro:page-load', initAnimations);
     </script>
   </body>

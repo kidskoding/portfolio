@@ -29,7 +29,6 @@ interface PaletteItem {
   index: number;
   icon: 'astro' | 'mdx' | 'checkhealth' | 'cmd';
   label: string;
-  // hint is the dim text on the row; sub is what the preview pane shows under the label
   hint?: string;
   sub: string;
   path?: string;
@@ -88,13 +87,9 @@ const eggResult = (egg: EggItem): EggResult => ({ text: egg.response, error: egg
 export default function TelescopePalette(props: Props) {
   const [query, setQuery] = createSignal('');
   const [selected, setSelected] = createSignal(0);
-  // Set when a command row is activated; cleared by the next keystroke in the input.
   const [activatedEgg, setActivatedEgg] = createSignal<EggResult | null>(null);
   let input: HTMLInputElement | undefined;
   let results: HTMLDivElement | undefined;
-  // Chrome fires synthetic mouse events on the element under a still cursor
-  // after a re-render, which would undo keyboard navigation. Only follow the
-  // mouse when its coordinates actually changed.
   let lastMouseX = -1;
   let lastMouseY = -1;
 
@@ -159,7 +154,6 @@ export default function TelescopePalette(props: Props) {
     return item.response ?? `${item.label}\n\n${item.sub}`;
   };
 
-  // Opened from ctrl+k here, or from the vim layer (space space, :Telescope) through the shared signal
   createEffect(
     on(
       open,

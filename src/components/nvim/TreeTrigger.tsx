@@ -1,9 +1,7 @@
 import { createSignal, onMount } from 'solid-js';
 import { drawerOpen, isDrawer, toggleTree, treeHidden } from '../../lib/nvim-store';
 
-// Titlebar ☰ Explorer button: the same as space e and :NvimTreeToggle
 export default function TreeTrigger() {
-  // The server can't know the viewport or the stored tree state, so it renders the closed drawer label
   const [mounted, setMounted] = createSignal(false);
   onMount(() => setMounted(true));
   const expanded = () => mounted() && (isDrawer() ? drawerOpen() : !treeHidden());

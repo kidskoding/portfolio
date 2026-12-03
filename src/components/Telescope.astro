@@ -42,7 +42,6 @@ const easterEggs: EggItem[] = [
 ];
 ---
 
-<!-- persisted so the palette keeps one listener and its state across soft navigation -->
 <TelescopePalette client:load transition:persist pages={pages} posts={posts} projects={projects} eggs={easterEggs} />
 
 <style is:global>
@@ -71,7 +70,6 @@ const easterEggs: EggItem[] = [
     position: relative;
     background: var(--color-nvim-bg1);
     border: 1px solid var(--color-nvim-bg3);
-    /* Telescope floats at a large share of the editor; capped so one result list doesn't look empty */
     width: min(70vw, 820px);
     max-width: calc(100vw - 32px);
     height: min(65vh, 600px);

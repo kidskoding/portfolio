@@ -14,8 +14,6 @@ import {
   type Plugin,
 } from 'chart.js';
 
-// Where the popup points: the hovered dot, or the spot where the mouse entered a bar. It stays there until the mouse
-// moves to another mark, so the popup does not chase the cursor. top/bottom are the mark's edges for placing it.
 let anchor: { key: string; x: number; top: number; bottom: number } | null = null;
 let toggleLegend: any;
 (Tooltip.positioners as any).anchored = function (this: any, elements: any[], position: { x: number; y: number }) {
@@ -40,7 +38,6 @@ let toggleLegend: any;
 const escapeHtml = (s: string) =>
   s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
-// The popup is a page element, not canvas paint: it can sit above the chart's edge, wraps with CSS, and fades in.
 function htmlTooltip({ chart, tooltip }: { chart: Chart; tooltip: any }) {
   const box = chart.canvas.parentElement as HTMLElement;
   let el = box.querySelector<HTMLDivElement>('.cjs-tip');
@@ -89,7 +86,6 @@ interface Candy {
   win: number;
   safe: string[];
 }
-// a point with no value, which Chart.js draws as a gap
 const GAP = { x: null, y: null };
 
 const token = (name: string) =>
@@ -131,7 +127,6 @@ function setDefaults() {
     if (target) target.style.cursor = els.length ? 'pointer' : 'default';
   };
   const legend = Chart.defaults.plugins.legend;
-  // legends are static keys; only the scatter opts back into click-to-toggle
   toggleLegend = legend.onClick;
   legend.onClick = () => {};
   legend.position = 'top';
@@ -144,7 +139,6 @@ function setDefaults() {
   Chart.defaults.layout.padding = { top: 8, left: 4 };
 }
 
-// tooltips size to their longest line, so long lines (a bowl's candy list) wrap to keep the popup small
 function wrap(line: string, width = 34): string[] {
   if (!line) return [''];
   const out: string[] = [];
@@ -169,7 +163,6 @@ const axisTitle = (text: string, show = true, narrow = false) => ({
   padding: { top: 14, bottom: 10 },
 });
 
-// Chart.js has no legend margin option; grow the legend box so the plot starts lower
 const legendGap: Plugin = {
   id: 'legendGap',
   beforeInit(chart: any) {
@@ -182,7 +175,6 @@ const legendGap: Plugin = {
   },
 };
 
-// draws a value and note after each bar end, or a label before point a in a dumbbell
 const textPlugin: Plugin = {
   id: 'rowText',
   afterDatasetsDraw(chart) {
@@ -219,7 +211,6 @@ const textPlugin: Plugin = {
   },
 };
 
-// a bar's own number: centered inside stacked bars, after the end of grouped bars
 const barValuePlugin: Plugin = {
   id: 'barValues',
   afterDatasetsDraw(chart) {
@@ -249,7 +240,6 @@ const barValuePlugin: Plugin = {
   },
 };
 
-// text labels with a leader line to a chosen scatter dot
 const calloutPlugin: Plugin = {
   id: 'callouts',
   afterDatasetsDraw(chart) {
@@ -344,7 +334,6 @@ function hbar(data: Json, o: Json): ChartConfiguration {
 function dumbbell(rows: Json[], o: Json): ChartConfiguration {
   const name = (s: string) => (o.narrow ? short(s, 13) : s);
   const tickLines = rows.map((r) => (r.a.label ? [name(r.label), `→ ${name(r.a.label)}`] : name(r.label)));
-  // start the axis below the lowest value in this view, so no dot falls off the left edge
   const lowest = Math.floor((Math.min(...rows.flatMap((r) => [r.a.value, r.b.value])) - 5) / 10) * 10;
   const segments = rows.flatMap((r, i) => [{ x: r.a.value, y: i }, { x: r.b.value, y: i }, GAP]);
   return {
@@ -481,7 +470,6 @@ function scatter(data: Json, o: Json): ChartConfiguration {
 
 const SAFE_FOR = ['peanut', 'milk', 'tree_nut'];
 
-// the regular top 10 with its least popular candies swapped for the most popular candies safe for all three allergies
 function simulatorRows(candies: Candy[], safeCount: number, regular: Candy[]) {
   const safeAll = candies.filter((c) => SAFE_FOR.every((a) => c.safe.includes(a))).sort((a, b) => b.win - a.win);
   const picked = safeAll.slice(0, safeCount);
@@ -511,8 +499,6 @@ function simulatorRows(candies: Candy[], safeCount: number, regular: Candy[]) {
   return { rows, stats };
 }
 
-// Chart.tsx owns the figure's DOM and state; these build the Chart.js config for each state it can be in.
-// narrow: width is read once at mount; rotating a phone keeps the first layout until reload (shortcut)
 export function chartConfig(kind: string, data: Json, options: Json): ChartConfiguration {
   if (kind === 'hbar') return hbar(data, options);
   if (kind === 'scatter') return scatter(data, options);

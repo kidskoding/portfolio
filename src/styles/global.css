@@ -1,10 +1,8 @@
 @import 'tailwindcss';
 @import '@catppuccin/tailwindcss/macchiato.css';
 
-/* keyboard cursor (hjkl) gets the exact same styling as mouse hover */
 @custom-variant hover (&:hover, &.vim-cursor);
 
-/* JetBrains Mono 2.304 (OFL, public/fonts/JetBrainsMono-OFL.txt): variable wght 100-800, subset with pyftsubset to these unicode-ranges */
 @font-face {
   font-family: 'JetBrains Mono';
   src: url('/fonts/jetbrains-mono-latin-wght-normal.woff2') format('woff2');
@@ -105,7 +103,6 @@
   font-display: swap;
   unicode-range: U+2000-2001, U+2004-2008, U+200A, U+23B8-23BD, U+2500-259F;
 }
-/* Nerd Font icons only (JetBrains Mono Nerd Font Propo subset): glyphs scaled to JetBrains Mono for nvim-web-devicons in src/data/devicons.ts */
 @font-face {
   font-family: 'JetBrains Mono Nerd Font Icons';
   src: url('/fonts/jetbrains-nerd-icons.woff2') format('woff2');
@@ -116,13 +113,6 @@
   --font-sans: 'JetBrains Mono', ui-monospace, monospace;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
-  /*
-   * JetBrains Mono type scale.
-   * Large x-height → body at 16px (comfortable reading); chrome/UI at --text-sm (14px)
-   * so the shell stays denser than page copy. Steps ~1.125–1.2 from base, rounded to px.
-   * Roles: xs meta/tags · sm chrome+secondary · base body · lg section titles ·
-   * xl article h2 · 2xl mid display · 3xl article h1 · 4xl/5xl page heroes
-   */
   --text-xs: 12px;
   --text-sm: 14px;
   --text-base: 16px;
@@ -133,7 +123,6 @@
   --text-4xl: 34px;
   --text-5xl: 42px;
 
-  /* Catppuccin Macchiato semantic tokens */
   --color-bg-primary: var(--catppuccin-color-base);
   --color-bg-secondary: var(--catppuccin-color-mantle);
   --color-bg-card: var(--catppuccin-color-surface0);
@@ -162,7 +151,6 @@
   --color-tag-text: var(--catppuccin-color-yellow);
   --color-tag-border: color-mix(in srgb, var(--catppuccin-color-yellow) 20%, transparent);
 
-  /* Neovim chrome roles, backed by the official Macchiato palette */
   --color-nvim-bg-hard: var(--catppuccin-color-mantle);
   --color-nvim-bg: var(--catppuccin-color-base);
   --color-nvim-bg1: var(--catppuccin-color-surface0);
@@ -182,7 +170,6 @@
   --color-nvim-red: var(--catppuccin-color-red);
   --color-nvim-pink: var(--catppuccin-color-pink);
   --color-nvim-flamingo: var(--catppuccin-color-flamingo);
-  /* nvim-web-devicons defaults; fixed like brand colors, not themed */
   --color-devicon-astro: #e23f67;
   --color-devicon-mdx: #519aba;
   --color-devicon-default: #6d8086;
@@ -221,13 +208,11 @@ html {
   background: var(--color-accent);
 }
 
-/* Selection color */
 ::selection {
   background: var(--color-accent-glow);
   color: var(--color-accent);
 }
 
-/* Noise/grain texture overlay */
 body::before {
   content: '';
   position: fixed;
@@ -240,14 +225,12 @@ body::before {
   background-size: 128px 128px;
 }
 
-/* Gradient text utility */
 .gradient-text {
   color: var(--catppuccin-color-lavender);
   padding-bottom: 0.15em;
   line-height: 1.25;
 }
 
-/* Animated gradient border card */
 .glow-card {
   position: relative;
   background: var(--color-bg-card);
@@ -309,7 +292,6 @@ body::before {
   opacity: 1;
 }
 
-/* Floating gradient orbs */
 @keyframes float-orb {
   0%,
   100% {
@@ -383,7 +365,6 @@ body::before {
   animation: float-orb 18s ease-in-out infinite;
 }
 
-/* Timeline dot pulse */
 @keyframes pulse-dot {
   0%,
   100% {
@@ -398,12 +379,10 @@ body::before {
   animation: pulse-dot 3s ease-in-out infinite;
 }
 
-/* GSAP fromTo sets the initial hidden state; keep content visible if JS never runs */
 [data-animate] {
   transform: translateY(8px);
 }
 
-/* Set on soft navigation from the swap until GSAP starts (Layout.astro) */
 html[data-entering] [data-animate] {
   opacity: 0;
 }
@@ -413,12 +392,10 @@ html[data-entering] [data-animate] {
   transform: translateY(0);
 }
 
-/* Return visits: show immediately, no transition */
 .reveal-skip-transition [data-animate] {
   transition: none;
 }
 
-/* Respect reduced motion */
 @media (prefers-reduced-motion: reduce) {
   [data-animate] {
     opacity: 1;
@@ -438,7 +415,6 @@ html[data-entering] [data-animate] {
   }
 }
 
-/* Sidebar: off-canvas on small viewports, fixed column on lg+ */
 #mobile-sidebar {
   transition: transform 0.3s ease;
 }
@@ -468,7 +444,6 @@ html[data-entering] [data-animate] {
   margin: 0.25rem 0;
 }
 
-/* Mermaid fences, rendered to SVG at build time by src/lib/mermaid.mjs */
 .blog-content .mermaid-diagram {
   margin: 1rem 0 1.5rem;
   padding: 0.75rem;
@@ -482,7 +457,6 @@ html[data-entering] [data-animate] {
   max-width: 100%;
   height: auto;
   margin: 0 auto;
-  /* Derived colors beautiful-mermaid normally embeds in each SVG */
   --_text: var(--fg);
   --_text-sec: var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg)));
   --_text-muted: var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg)));
@@ -501,7 +475,6 @@ html[data-entering] [data-animate] {
   font-family: var(--font-mono);
 }
 
-/* Catppuccin roles: subgraph titles green like section titles, edge labels yellow like tags, node borders peach-dim */
 .blog-content .mermaid-diagram .subgraph text {
   fill: var(--color-nvim-green);
 }
@@ -519,8 +492,6 @@ html[data-entering] [data-animate] {
   stroke-width: 1;
 }
 
-/* :colorscheme flavors other than macchiato: Shiki ships their colors as --shiki-<flavor> variables
-   (astro.config.mjs); the sh-* spans from shell-prompt.mjs keep their own palette-token colors */
 html.latte .astro-code,
 html.latte .astro-code span:not([class*='sh-']) {
   color: var(--shiki-latte) !important;
@@ -537,7 +508,6 @@ html.mocha .astro-code span:not([class*='sh-']) {
   background-color: var(--shiki-mocha-bg) !important;
 }
 
-/* Shiki code blocks: padded, tight line boxes, no spacer tricks */
 .blog-content pre {
   margin: 1rem 0;
   padding: 0.75rem 1rem;

@@ -1,4 +1,3 @@
-// The vim layer's actions, shared by the NvimChrome islands (VimLayer, Cmdline, Bufferline, Statusline, Help).
 import { navigate } from 'astro:transitions/client';
 import { createSignal } from 'solid-js';
 import {
@@ -26,7 +25,6 @@ import {
 } from './nvim-store';
 
 const COLORSCHEME_KEY = 'nvim:colorscheme';
-// catppuccin.nvim's names; plain `catppuccin` is the site default, macchiato
 export const COLORSCHEMES = [
   'catppuccin',
   'catppuccin-latte',
@@ -40,17 +38,14 @@ export interface Tab {
   path: string;
   file: string;
   icon: 'astro' | 'mdx' | 'json' | 'checkhealth';
-  // explorer folder the file lives in (blog index); keeps :e index on index.astro
   dir?: string;
 }
 
 const MESSAGE_TIMEOUT = 4000;
 
-// Set by Bufferline on mount: every buffer the site has, and the one this page shows
 export const [tabs, setTabs] = createSignal<Tab[]>([]);
 export const [currentPath, setCurrentPath] = createSignal('');
 
-// el can be document or window when an event is dispatched there
 export const isTyping = (el: EventTarget | null) =>
   el instanceof Element && (el.matches('input, textarea, select') || (el as HTMLElement).isContentEditable);
 
@@ -90,7 +85,6 @@ export function showMessage(text: string, error = false) {
 export const toggleHelp = (force?: boolean) => setHelpOpen((open) => force ?? !open);
 export const openTelescope = () => setTelescopeOpen(true);
 
-// Bufferline order: tabs move to the end as they open, so the [No Name] intro (never recorded) stays first
 export function visiblePaths() {
   const known = new Set(tabs().map((t) => t.path));
   const list = opened().filter((p) => known.has(p));
@@ -106,15 +100,12 @@ export function switchBuffer(dir: 1 | -1) {
 }
 
 export function closeBuffer(path = currentPath()) {
-  // The [No Name] intro buffer is what nvim falls back to, so there is nothing to close
   if (!path || (path === '/' && introOn())) return;
   const list = visiblePaths();
   const idx = list.indexOf(path);
   const neighbor = list[idx + 1] ?? list[idx - 1];
   const rest = readOpened().filter((p) => p !== path);
   if (!neighbor) {
-    // Closing the last buffer relaunches: back to / with the intro. The tab stays until the swap
-    // replaces it with [No Name], so the bufferline never empties and the page does not jump.
     sessionStorage.setItem(OPENED_KEY, JSON.stringify(rest));
     sessionStorage.setItem(RELAUNCH_KEY, 'true');
     navigate('/');
@@ -124,7 +115,6 @@ export function closeBuffer(path = currentPath()) {
   if (path === currentPath()) navigate(neighbor);
 }
 
-// :NvimTreeFocus opens the tree when it is closed (never hides it) and moves focus into it
 export function focusTree() {
   const open = isDrawer() ? drawerOpen() : !treeHidden();
   if (!open) toggleTree();
@@ -168,7 +158,6 @@ function fuzzyOpen(query: string) {
   navigate(best.path);
 }
 
-// :colorscheme with no name echoes the current one, like nvim; the choice outlives the session (localStorage)
 function colorscheme(name: string) {
   const html = document.documentElement;
   if (!name) return showMessage(`catppuccin-${FLAVORS.find((f) => html.classList.contains(f)) ?? 'macchiato'}`);
@@ -180,9 +169,7 @@ function colorscheme(name: string) {
   try {
     if (flavor === 'macchiato') localStorage.removeItem(COLORSCHEME_KEY);
     else localStorage.setItem(COLORSCHEME_KEY, flavor);
-  } catch {
-    // storage blocked (private window): the scheme still applies until the next full load
-  }
+  } catch {}
   hideCmdline();
 }
 
@@ -265,7 +252,6 @@ export function runCommand(raw: string) {
       hideCmdline();
       navigate('/checkhealth');
       break;
-    // :intro shows the splash again without closing buffers; the next key clears it (IntroGate.tsx)
     case 'int':
     case 'intro':
       sessionStorage.setItem(RELAUNCH_KEY, 'true');
