@@ -1,0 +1,434 @@
+---
+title: "How My Team Forecasted Call Center Traffic and Placed Third at the 2026 Illinois Statistics Datathon"
+description: "Our weekend at the 2026 Illinois Statistics Datathon, from kickoff to third place: forecasting Synchrony's call center traffic for August 2025, and why we leaned the forecast high on purpose"
+pubDate: 2026-04-08
+pinned: true
+coverImage: "/blog/uiuc-datathon-2026.png"
+coverCaption: "The prizes slide from the closing ceremony of the 2026 Illinois Statistics Datathon"
+---
+
+import { languageColor } from '../../../data/language-colors';
+
+If you have ever called your credit card company on a Monday morning, chances are you heard a lot of hold music. Somebody at that company had to guess, days or weeks earlier, how many people would call at 9:30 that morning, and then schedule enough agents to answer them. When the guess is too low, callers wait, and some of them give up and hang up.
+
+That guess was the challenge at this year's Illinois Statistics Datathon. My team forecasted every 30 minutes of August 2025 for four of Synchrony's call center queues, and we placed third out of more than 200 teams.
+
+Like in any data analysis, most of our takeaways came from the charts we made along the way, so I'll walk through the weekend in the order we did things, from kickoff to the closing ceremony, along with the tradeoffs we weighed at each step. **The idea that tied it all together was simple: being short-staffed costs more than being over-staffed, so our forecast leaned high on purpose.**
+
+## The Illinois Statistics Datathon
+
+The [Illinois Statistics Datathon](https://stat.illinois.edu/datathon) is an annual 36-hour data competition run by the University of Illinois Department of Statistics. This year it was sponsored by [Synchrony](https://www.synchrony.com/), **Databricks**, and **Amazon Web Services** (AWS). Synchrony is a well-respected Fortune 500 consumer financial services company that provides store credit cards. As the primary sponsor, they also supplied the data we worked with, which came from their own call centers.
+
+| What | Number |
+|---|---|
+| Students | nearly 600 |
+| Teams | more than 200 |
+| Hours | 36 |
+| Rows each team had to predict | 1,488 |
+| Our team | Team 030, Databricks Aficionados |
+| Our result | 3rd place |
+
+<p class="text-sm text-nvim-gray -mt-4 text-center"><strong>Table 1.1:</strong> The 2026 Illinois Statistics Datathon at a glance</p>
+
+I worked with Noemia Mahmud, a junior in Brain and Cognitive Science, and Victoria Nguyen, a senior in Information Sciences. I met both of them through **Agentic AI @ UIUC**, the student organization where I spent most of my time that semester, playing a vital role in helping more than 200 students build AI agents that solve real business problems. **So when the datathon came around, forming a team was easy.**
+
+Teams were judged on a recorded presentation as well as the forecast itself.
+
+## Kickoff: what Synchrony asked for
+
+We first saw the challenge at kickoff. Synchrony handles about 4 million calls a month across the four clients in our data, and it asked every team to fill in a 1,488-row spreadsheet: **for every 30-minute slot of August 2025, forecast how many calls each client would get, how long each call would take, and how many callers would hang up,** then use those forecasts to make better staffing decisions.
+
+That last part is why the forecast has to be so detailed. A call center can't hire people in the middle of a busy hour, so **it has to decide ahead of time how many agents to schedule for every half hour of the day.**
+
+The two kinds of mistakes don't cost the same, either. When a forecast is too high, a few agents sit idle. When it is too low, callers wait longer, more of them hang up, and the company misses its service targets. **The datathon's scoring copied that: it penalized predicting too few calls more than predicting too many.** That one rule ended up shaping almost every decision we made over the next 36 hours.
+
+## Cleaning the data
+
+The first thing we did was open the data. Synchrony gave every team one Excel file of their call center data, covering four **portfolios**, which are groups of customers handled by the same queue. They were named A through D, with no details about which products they served. The file had a daily sheet and a 30-minute sheet for each portfolio, plus one staffing sheet, and **Table 1.2** breaks down what each kind of sheet held and how many rows it had.
+
+| Data | What it holds | Size |
+|---|---|---|
+| Daily | Call volume, care time, and abandon rate per day, January 2024 to December 2025 | 701 to 731 rows per portfolio |
+| Interval | The same measures in 30-minute slots, 48 per day, April to June 2025 | 3,911 to 4,313 rows per portfolio |
+| Staffing | Agents scheduled per day for each portfolio, all of 2025 | 365 rows |
+
+<p class="text-sm text-nvim-gray -mt-4 text-center"><strong>Table 1.2:</strong> The three kinds of data in the challenge file and how many rows each had</p>
+
+**The daily sheets went back two years, but the 30-minute sheets only covered three months.** That gap shaped our models later: anything that predicted a whole day could learn from 2024 and 2025, while anything that looked inside a day had only 90 days to work with.
+
+Every forecast had three measures. **Call volume (CV)** is the number of calls that come in. **Customer care time (CCT)** is the average number of seconds an agent spends on a call. **Abandon rate (ABD)** is the share of callers who hang up before anyone answers.
+
+Our first notebook loaded every sheet and cleaned it. **We dropped rows with an abandon rate of 100% or more, capped care time at 1,000 seconds, and filled in care times of zero from the neighboring days,** since a call can't take zero seconds. We also clipped any negative values to zero, so nothing downstream could predict a negative number of calls.
+
+August 2025 was inside the daily data's date range, but it was held out for scoring. **The daily data also had gaps:** Portfolio A was missing 30 days, B was missing 25, C was missing 10, and D was missing none. **Figure 1.1** shows every day each portfolio has data for, with the gaps in light gray and August in red.
+
+<img
+  src="/blog/uiuc-datathon-2026/data-coverage.png"
+  alt="A timeline from January 2024 to December 2025 with one bar per portfolio. Light gray gaps break the bars for A, B, and C, D has none, and a red band marks August 2025 as the month to predict"
+  width="2084"
+  height="590"
+  loading="lazy"
+  decoding="async"
+/>
+
+<p class="text-sm text-nvim-gray -mt-4 text-center"><strong>Figure 1.1:</strong> Daily data coverage for each portfolio from January 2024 to December 2025, with missing days in light gray and August 2025, the month to predict, in red</p>
+
+The four portfolios are also very different in size, as **Table 1.3** shows with each one's daily averages.
+
+| Portfolio | Average calls per day | Average care time | Average abandon rate |
+|---|---|---|---|
+| A | 4,143 | 313.6 seconds | 1.1% |
+| B | 9,058 | 332.8 seconds | 1.7% |
+| C | 19,592 | 339.2 seconds | 1.2% |
+| D | 10,357 | 319.3 seconds | 1.3% |
+
+<p class="text-sm text-nvim-gray -mt-4 text-center"><strong>Table 1.3:</strong> Average daily call volume, care time, and abandon rate for each portfolio, January 2024 to December 2025 without August 2025</p>
+
+Portfolio C gets about 19,600 calls on an average day, almost five times Portfolio A's 4,100. **Call volume is where the portfolios differ most:** care time stays between about 314 and 339 seconds and the abandon rate between 1.1% and 1.7% for all four, so a model has to handle very different call counts, but the calls themselves behave much the same.
+
+## Exploring the shape of a day
+
+With clean data, our second notebook was for **exploratory data analysis (EDA)**: plotting call volume (CV), customer care time (CCT), and abandon rate (ABD) across each day and week to find their patterns before modeling anything. Two charts from it ended up deciding how we built everything else. Despite those size differences, **the shape of the day is almost the same for all four portfolios.**
+
+In **Figure 1.2**, calls are close to zero between 1 and 5 AM Eastern, ramp up through the morning, and stay high from the 9 to 11 AM peak into the afternoon before tapering off at night.
+
+<img
+  src="/blog/uiuc-datathon-2026/intraday-shape.png"
+  alt="Four line charts, one per portfolio, of mean call volume per 30-minute slot from April to June 2025. Each curve is near zero from 1 to 5 AM, shaded in purple, rises from about 6 AM, and peaks around the 9 to 11 AM band shaded in yellow"
+  width="2084"
+  height="1221"
+  loading="lazy"
+  decoding="async"
+/>
+
+<p class="text-sm text-nvim-gray -mt-4 text-center"><strong>Figure 1.2:</strong> Average call volume in each 30-minute slot for each portfolio, April to June 2025, with the overnight dead zone and the 9 to 11 AM peak shaded</p>
+
+The week has a shape too. **Monday is the busiest day for every portfolio and Sunday is the quietest,** as shown in **Figure 1.3**. How big that swing is depends on the portfolio: Portfolio A drops from about 5,200 calls on an average Monday to about 1,400 on a Sunday, while Portfolio C still gets close to 10,000 calls on a Sunday.
+
+<img
+  src="/blog/uiuc-datathon-2026/day-of-week.png"
+  alt="Grouped bar chart of mean daily call volume by day of the week for the four portfolios. Monday is highest for each portfolio, the weekdays decline slightly, and Saturday and Sunday are much lower"
+  width="1785"
+  height="734"
+  loading="lazy"
+  decoding="async"
+/>
+
+<p class="text-sm text-nvim-gray -mt-4 text-center"><strong>Figure 1.3:</strong> Average daily call volume for each day of the week and each portfolio</p>
+
+**These two shapes gave us our plan:** if the shape of a day barely changed, we could forecast how many calls each day would get and then split that total across the day's 48 slots.
+
+## Building the features
+
+Before modeling, we built the inputs each model would use, shown in **Figure 1.4**. **The time features say where a slot falls in the day and the week:** the slot index from 0 to 47, the day of the week, and a weekend flag. **The calendar features mark US holidays in 2024 and 2025 and the days right before and after them.** Instead of feeding the portfolio in as one more feature, we trained a completely separate set of models for each portfolio, 16 models in all.
+
+<img
+  src="/blog/uiuc-datathon-2026/features.png"
+  alt="Seven colored boxes in a row: Slot Index (0 to 47), Day of Week (one-hot, 7 dims), and Weekend Flag in blue as temporal features, US Holiday and Near Holiday in orange as calendar features, Month in green for seasonality, and Portfolio ID in purple for a separate model per portfolio"
+  width="1635"
+  height="584"
+  loading="lazy"
+  decoding="async"
+/>
+
+<p class="text-sm text-nvim-gray -mt-4 text-center"><strong>Figure 1.4:</strong> The features we built, grouped into temporal, calendar and holiday, seasonality, and portfolio features</p>
+
+We added the near-holiday flag because, in financial services, people often call the day before a holiday, ahead of billing deadlines, so the days around a holiday can look different from the holiday itself. The weekend, holiday, and near-holiday flags went into the daily model, and the day of the week went into the intraday model.
+
+**Separate models per portfolio was a real tradeoff:** each portfolio's scale and habits get captured without compromise, which matters when Portfolio C gets five times the calls of Portfolio A, but no model can borrow patterns from the others. A small, noisy portfolio like A would benefit most from that sharing, which is why it shows up again in our future work.
+
+## Designing the model
+
+**Our forecast had two stages: one model predicted each day's total, and a second split that total across the 48 slots of the day.** Multiplying the two gives a forecast for every slot, as shown in **Figure 1.5**. **Splitting "how much today" from "when during the day" let each stage do one job well,** instead of asking one model to learn the daily level and the 48-slot shape at the same time.
+
+<img
+  src="/blog/uiuc-datathon-2026/architecture.png"
+  alt="Pipeline diagram. Historical daily data goes into SARIMAX, which produces daily totals. Three months of interval data go into a PyTorch IntradayNet, which produces slot weights. Daily totals and slot weights are multiplied to produce the 30-minute forecast CSV"
+  width="1935"
+  height="734"
+  loading="lazy"
+  decoding="async"
+/>
+
+<p class="text-sm text-nvim-gray -mt-4 text-center"><strong>Figure 1.5:</strong> Our forecasting pipeline: SARIMAX predicts daily totals, the intraday stage predicts slot weights, and multiplying them gives the 30-minute forecast</p>
+
+### Stage 1: daily totals with SARIMAX
+
+For the daily totals we used SARIMAX, a classic statistics model for time series. **It predicts each day from the days just before it, from the same day one week earlier, and from outside information we hand it,** which the model calls exogenous variables; ours were the weekend, holiday, and near-holiday flags. Our settings were SARIMAX(1,1,1)(1,1,1,7), where the 7 is the length of the weekly cycle. **We fit one model per portfolio for each of the three measures, so 12 in all,** and each one produced 31 daily forecasts for August. We picked SARIMAX because we had two full years of daily history with a strong weekly rhythm, which is exactly what it models, and its calendar flags let us tell it about holidays directly.
+
+### Stage 2: the shape of the day
+
+For the shape of the day we trained a small neural network in **PyTorch**, shown in **Listing 1.1**.
+
+```python
+class IntradayNet(nn.Module):
+    def __init__(self):
+        super().__init__()
+
+        self.net = nn.Sequential(
+            nn.Linear(7, 64),
+            nn.ReLU(),
+            nn.Linear(64, 48),
+            nn.Softmax(dim=-1)
+        )
+```
+
+<p class="text-sm text-nvim-gray -mt-2 text-center"><strong>Listing 1.1:</strong> `IntradayNet` takes the day of the week as seven numbers and returns 48 slot weights that add up to 1</p>
+
+The input is the day of the week as a **one-hot vector**, seven numbers where the current day is 1 and the rest are 0. The last layer is a softmax, which turns 48 numbers into 48 positive weights that add up to 1, so **each weight is the share of that day's calls that falls in one 30-minute slot.** We trained one network per portfolio on the 90 days of interval data, for 300 epochs with the Adam optimizer.
+
+**We kept the network small on purpose.** Sequence models like an LSTM or a Temporal Fusion Transformer can learn from the order of recent days, but 90 days of interval data isn't enough to train one well, so a simple feed-forward network was the safer choice.
+
+We did the same for care time and abandon rate at first, but those two measures barely move from day to day, and they did better with simple averages than with a neural network: **for those two measures, each slot's forecast was the average for that weekday and slot from April to June.**
+
+## Checking it against a baseline
+
+A forecast only means something next to a **baseline**, a simple reference point it should beat. Ours was the most obvious forecast there is: for each weekday, the average call volume in each 30-minute slot from April to June. It captures the typical week, but it treats every Monday the same, so it can't tell when one Monday will be busier than another. Our two-stage model was built to fix that, because SARIMAX predicts whether a particular day will run above or below average. **To test the model, we trained it on the months of April and May and checked it against June,** as shown for one week of Portfolio C in **Figure 1.6**.
+
+<img
+  src="/blog/uiuc-datathon-2026/baseline-vs-model.png"
+  alt="Line chart of Portfolio C call volume for June 2 to 8, 2025, in 30-minute slots. The actual and baseline lines nearly overlap and drop close to zero every night. The model line is smoother, stays around 250 calls overnight and peaks lower than the actual calls"
+  width="2082"
+  height="581"
+  loading="lazy"
+  decoding="async"
+/>
+
+<p class="text-sm text-nvim-gray -mt-4 text-center"><strong>Figure 1.6:</strong> Actual calls, the weekday-average baseline, and our model for Portfolio C, June 2 to 8, 2025</p>
+
+We measured the error with **MAPE**, the mean absolute percentage error: the gap between forecast and actual calls in each slot, divided by the actual calls, averaged over every slot in June. **Figure 1.7** shows the result for each portfolio. The baseline's error ranged from 20.0% on Portfolio C to 264.5% on Portfolio D, while the model's ranged from 749.8% to 957.6%, and the check returned no score for the model on Portfolio C.
+
+<img
+  src="/blog/uiuc-datathon-2026/mape-comparison.png"
+  alt="Bar chart of June 2025 MAPE by portfolio. Baseline: A 218.9%, B 104.5%, C 20.0%, D 264.5%. Model: A 767.5%, B 957.6%, D 749.8%, with no model bar for C"
+  width="1484"
+  height="732"
+  loading="lazy"
+  decoding="async"
+/>
+
+<p class="text-sm text-nvim-gray -mt-4 text-center"><strong>Figure 1.7:</strong> MAPE of the baseline and the model on the June 2025 holdout for each portfolio</p>
+
+**Both forecasts had huge MAPE values, and most of that came from the overnight slots.** A slot with 10 actual calls and a forecast of 30 already has a 200% error, so the 1 to 5 AM dead zone from **Figure 1.2** can swamp the hours that matter. That's why we told the judges our real target was the composite penalty score, not MAPE.
+
+Still, the baseline scored better on every portfolio we could score, and **Figure 1.6** shows why. **The network's curve was too smooth:** it predicted about 250 calls a slot overnight when the real number was close to 10, and it peaked well below the actual calls on busy weekdays. For the submission, we gave the network's weights no say (`alpha=0.0` in our blend), so **every slot weight we submitted came from the weekday averages,** multiplied by the SARIMAX daily totals.
+
+## Deciding which way to be wrong
+
+With the pipeline in place, we came back to the scoring rule from kickoff. The organizers scored submissions with a composite score: error terms for the forecasts, which they called EV, EC, and EB, plus a **penalty workload** that weighed understaffing more heavily than overstaffing. The penalty worked out to α × understaffing + β × overstaffing, with α larger than β.
+
+**So we pushed every call volume forecast up by 7% on purpose,** with one line, shown in **Listing 1.2**.
+
+```python
+cv_slots = apply_bias(daily_cv * blended, 1.07)
+```
+
+<p class="text-sm text-nvim-gray -mt-2 text-center"><strong>Listing 1.2:</strong> `apply_bias` multiplies each day's call volume, split across its slots, by 1.07</p>
+
+Because α is larger than β, a forecast that is 10% too low costs more than one that is 10% too high. Leaning high means fewer slots where the forecast falls short of the actual calls, which is the expensive mistake, in exchange for more slots where it runs over, which is the cheap one. **We applied the bias to call volume only, because staffing depends on how many calls arrive;** care time and abandon rate kept their averages.
+
+## Making the August forecast
+
+Our third notebook put it all together and wrote the submission. It was a CSV with 1,488 rows, 31 days times 48 slots, and 19 columns covering the three measures for all four portfolios. Before submitting, our notebook checked that every value was non-negative and every abandon rate was between 0 and 1.
+
+| Portfolio | Forecast calls per day | Forecast care time | Forecast abandon rate | Forecast calls in August |
+|---|---|---|---|---|
+| A | 3,878 | 312.4 seconds | 2.12% | 120,214 |
+| B | 8,639 | 319.7 seconds | 1.68% | 267,805 |
+| C | 19,875 | 323.0 seconds | 0.89% | 616,113 |
+| D | 10,382 | 311.7 seconds | 1.37% | 321,837 |
+
+<p class="text-sm text-nvim-gray -mt-4 text-center"><strong>Table 1.4:</strong> Our August 2025 forecast for each portfolio: average calls per day, average care time and abandon rate across slots, and total calls for the month</p>
+
+Our forecast kept the size gap from **Table 1.3**: Portfolio C comes out at about 616,000 calls for the month, more than five times Portfolio A's 120,000.
+
+**Figure 1.8** shows the forecast day by day. Call volume dips every weekend, care time stays within a narrow band for each portfolio, and the abandon rate stays low, mostly between 0.5% and 3%.
+
+<img
+  src="/blog/uiuc-datathon-2026/august-forecast.png"
+  alt="Three stacked line charts for August 2025 with one line per portfolio: daily call volume with a repeating weekly pattern, mean care time between about 300 and 330 seconds, and mean abandon rate between about 0.005 and 0.03"
+  width="2080"
+  height="1673"
+  loading="lazy"
+  decoding="async"
+/>
+
+<p class="text-sm text-nvim-gray -mt-4 text-center"><strong>Figure 1.8:</strong> Our August 2025 forecast for every portfolio: daily call volume, mean care time, and mean abandon rate</p>
+
+Zooming into a single day, **Figure 1.9** shows the 30-minute forecast for Monday, August 4. **Each portfolio gets the same shape from Figure 1.2, a morning ramp, a midday peak, and a quiet night, at its own scale.**
+
+<img
+  src="/blog/uiuc-datathon-2026/intraday-preview.png"
+  alt="Four area charts, one per portfolio, of forecast call volume per 30-minute slot on Monday, August 4, 2025. Each is near zero overnight, rises from about 6 AM and peaks between late morning and mid afternoon"
+  width="2084"
+  height="1039"
+  loading="lazy"
+  decoding="async"
+/>
+
+<p class="text-sm text-nvim-gray -mt-4 text-center"><strong>Figure 1.9:</strong> Our 30-minute call volume forecast for each portfolio on Monday, August 4, 2025</p>
+
+## Turning the forecast into a staffing check
+
+To make the forecast useful to a scheduler, **we compared it with the staffing data Synchrony gave us.** We turned each day's scheduled agents into the number of calls they could handle: agents × 85% utilization × an 8-hour shift ÷ the average care time. The 85% is an assumption, since agents spend part of every shift off the phone, and it keeps the math simple enough for a scheduler to check. **Figure 1.10** puts that capacity next to our forecast, and any bar above the dashed line is a day when the forecast calls go over it.
+
+<img
+  src="/blog/uiuc-datathon-2026/staffing-impact.png"
+  alt="Four bar charts, one per portfolio, of forecast daily calls in August 2025 with a dashed red line for staffing capacity. Bars above the line are days at risk of understaffing, and in Portfolios B and D most bars are above it"
+  width="2080"
+  height="1384"
+  loading="lazy"
+  decoding="async"
+/>
+
+<p class="text-sm text-nvim-gray -mt-4 text-center"><strong>Figure 1.10:</strong> Forecast daily call volume against staffing capacity for each portfolio in August 2025, where any bar above the dashed line is a day at risk of understaffing</p>
+
+**In Portfolios B and D, the forecast runs above the capacity line on most days of the month,** so they're where a scheduler would add agents first. **That turns the CSV into an early warning:** a scheduler can see which August days are likely to run short and add agents before they do.
+
+## Recording our presentation
+
+Once the forecast was in, we recorded the video the judges would watch, walking through the same charts in this post. It opened with this line:
+
+> We built a model that knows which direction to be wrong.
+
+### The tradeoffs at a glance
+
+**Every choice in our forecast gave something up,** and **Table 1.5** puts them side by side.
+
+| Decision | What we chose | What we gave up | Why |
+|---|---|---|---|
+| Which way to be wrong | A 7% upward bias on call volume | More slots with idle agents | Understaffing costs more than overstaffing (α > β) |
+| Portfolios | Separate models for each one | No sharing of patterns between portfolios | Portfolio C gets five times the calls of Portfolio A |
+| Model structure | Two stages: daily total, then the shape of the day | Two models to fit and combine | Each stage does one job |
+| Daily model | SARIMAX with a weekly cycle and calendar flags | Only patterns that repeat week to week | Two years of daily history with a strong weekly rhythm |
+| Intraday model | A small feed-forward network | No memory of the order of recent days | 90 days is too short for an LSTM or transformer |
+| Care time and abandon rate | Slot averages | No day-specific adjustment | These measures barely change from day to day |
+| What to optimize | The composite penalty score | A worse-looking MAPE | MAPE blows up on near-zero overnight slots |
+| Staffing capacity | 85% agent utilization | Real breaks and shift schedules | A simple number a scheduler can check |
+
+<p class="text-sm text-nvim-gray -mt-4 text-center"><strong>Table 1.5:</strong> Each major decision in our forecast, what we chose, what it cost us, and why we made it</p>
+
+### What we'd do with more time
+
+With more time and more data, we'd try four things next:
+
+- **Sequence models:** an LSTM or a Temporal Fusion Transformer, which learn from long sequences, once there is more than three months of interval history. Our 90 days weren't enough for them.
+- **Outside signals:** billing cycle dates, promotions, and marketing campaigns cause call spikes that the call history alone can't predict.
+- **Learning across portfolios:** the four portfolios share infrastructure, so their volumes move together, and Portfolio A, with 30 missing days and the noisiest data, would benefit most.
+- **Automatic retraining:** compare the forecast with actual calls every day, retrain every week, and tune the 7% bias against the penalty scores that actually come in.
+
+## Results day
+
+The winners were announced at the closing ceremony. After all our hard work, we ended up placing **third** out of more than **200 teams**, which came with a Google Home for each of us!
+
+<img
+  src="/blog/uiuc-datathon-2026/podium.png"
+  alt="The closing ceremony's prizes slide: Team225 in 1st place with a Nintendo Switch, Team015 in 2nd with Apple AirPods, and Team030 in 3rd with a Google Home, circled in red with the note that's us"
+  width="1092"
+  height="614"
+  loading="lazy"
+  decoding="async"
+/>
+
+<p class="text-sm text-nvim-gray -mt-4 text-center"><strong>Figure 1.11:</strong> The prizes slide from the closing ceremony, with our team circled</p>
+
+## Presenting at the Data Science Education Workshop
+
+After our third-place finish, the Department of Statistics at the University of Illinois Urbana-Champaign invited our team to present our work at the **Data Science Education Workshop**.
+
+The workshop is run by the university's Data Science Education Council and covers hands-on learning and research across data science. Students present projects they've worked on, instructors talk through how to run projects like the datathon well, and people working in the industry share how data scientists tackle real problems at their companies.
+
+In this workshop, I presented our datathon project on behalf of the team (see **Figure 1.12**), walking through what we did, including how we explored the data, why we split the forecast into a daily total and the shape of the day, and why we leaned our call volume forecast 7% high.
+
+**It was an incredibly rewarding moment to share how we used data science and machine learning to solve the kind of real-world business problems the teams at Synchrony face every day.**
+
+<img
+  src="/blog/uiuc-datathon-2026/workshop.jpg"
+  alt="Anirudh at a podium presenting the feature engineering slide from the team's datathon presentation, with an audience member seated in the foreground"
+  width="480"
+  height="640"
+  class="mx-auto block"
+  loading="lazy"
+  decoding="async"
+/>
+
+<p class="text-sm text-nvim-gray -mt-4 text-center"><strong>Figure 1.12:</strong> Me (<a href="https://www.linkedin.com/in/anirudh-konidala">Anirudh Konidala</a>) presenting our work from the 2026 Illinois Statistics Datathon at the Data Science Education Workshop</p>
+
+## What I'm taking away
+
+- **Plot the data before modeling it:** **Figure 1.2** and **Figure 1.3** gave us our whole plan, and they took a few lines of pandas.
+- **Build the baseline first:** a weekday average is hard to beat with three months of data, and every model after it has to beat it on held-out data before it goes in.
+- **Ask what a mistake costs before choosing a metric:** the 7% bias came straight from the scoring rule, and tuning it properly is worth more time than we gave it.
+
+## Watch our presentation and read the code
+
+You can watch our presentation video below, along with the slides we submitted.
+
+<div class="aspect-video w-full mt-4 mb-6">
+  <iframe
+    src="https://mediaspace.illinois.edu/embed/secure/iframe/entryId/1_dmkfx20x/uiConfId/55779922"
+    title="Team 030 Databricks Aficionados presentation video"
+    class="w-full h-full rounded-lg border border-border-subtle"
+    allow="autoplay *; fullscreen *; encrypted-media *"
+    allowfullscreen
+    loading="lazy"
+  ></iframe>
+</div>
+
+<p class="text-sm text-nvim-gray -mt-4 text-center"><strong>Figure 1.13:</strong> Our presentation video for the 2026 Illinois Statistics Datathon (<a href="https://mediaspace.illinois.edu/media/t/1_dmkfx20x">watch on MediaSpace</a>)</p>
+
+<div class="aspect-[16/10] w-full mt-4 mb-6">
+  <iframe
+    src="/blog/uiuc-datathon-2026/slides.pdf#view=FitH"
+    title="Team 030 Databricks Aficionados presentation slides"
+    class="w-full h-full rounded-lg border border-border-subtle bg-nvim-bg-hard"
+    loading="lazy"
+  ></iframe>
+</div>
+
+<p class="text-sm text-nvim-gray -mt-4 text-center"><strong>Figure 1.14:</strong> The slides from our presentation (<a href="/blog/uiuc-datathon-2026/slides.pdf">open the PDF</a>)</p>
+
+All of our notebooks and code, plus the forecast CSV we submitted, are available on GitHub:
+
+<a
+  href="https://github.com/kidskoding/uiuc-datathon-2026"
+  target="_blank"
+  rel="noopener noreferrer"
+  class="glow-card flex items-start gap-3 p-4 mb-6 no-underline!"
+>
+  <svg viewBox="0 0 24 24" aria-hidden="true" class="w-6 h-6 shrink-0 mt-0.5 text-nvim-fg">
+    <path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12c0 5.303 3.438 9.8 8.205 11.385c.6.113.82-.258.82-.577c0-.285-.01-1.04-.015-2.04c-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729c1.205.084 1.838 1.236 1.838 1.236c1.07 1.835 2.809 1.305 3.495.998c.108-.776.417-1.305.76-1.605c-2.665-.3-5.466-1.332-5.466-5.93c0-1.31.465-2.38 1.235-3.22c-.135-.303-.54-1.523.105-3.176c0 0 1.005-.322 3.3 1.23c.96-.267 1.98-.399 3-.405c1.02.006 2.04.138 3 .405c2.28-1.552 3.285-1.23 3.285-1.23c.645 1.653.24 2.873.12 3.176c.765.84 1.23 1.91 1.23 3.22c0 4.61-2.805 5.625-5.475 5.92c.42.36.81 1.096.81 2.22c0 1.606-.015 2.896-.015 3.286c0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
+  </svg>
+  <span class="flex flex-col gap-1 min-w-0">
+    <span class="text-sm font-semibold text-nvim-blue">kidskoding/uiuc-datathon-2026</span>
+    <span class="text-sm text-text-secondary">Our notebooks, code, figures, and the August forecast we submitted to the datathon</span>
+    <span class="flex items-center gap-1.5 text-xs text-text-muted">
+      <span class="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: languageColor('Jupyter Notebook') }}></span>
+      {'Jupyter Notebook'}
+    </span>
+  </span>
+</a>
+
+## Thank you
+
+With a very successful weekend, there were a lot of people who made this possible!
+
+A massive thank you to my teammates, [Noemia Mahmud](https://www.linkedin.com/in/noemia-mahmud) and [Victoria Nguyen](https://www.linkedin.com/in/victoriawng). Thirty-six hours is a long time to spend with call center data, and I couldn't have asked for better people to spend it with.
+
+Thank you to Synchrony for organizing a wonderful datathon experience and giving us real call center data to work with, including [Sid Chakravarty](https://www.linkedin.com/in/sidharthachakravarty), [Karin Dor Markovich](https://www.linkedin.com/in/karin-dor-markovich-37496365/), and the rest of Synchrony's leadership team who evaluated our submissions and judged our presentations.
+
+Thank you as well to [Elise Hollowed](https://www.linkedin.com/in/ehollowed/) and the Databricks University Alliance for sponsoring the event and supporting student teams like ours. **Databricks also sent us home with some great swag, including a branded lululemon backpack, an Owala water bottle, and a tote bag, as a congrats for placing in the top 3!**
+
+<img
+  src="/blog/uiuc-datathon-2026/databricks-swag.jpg"
+  alt="A Databricks tote bag, a white Databricks water bottle, and a black Databricks backpack laid out on a table"
+  width="480"
+  height="640"
+  class="mx-auto block"
+  loading="lazy"
+  decoding="async"
+/>
+
+<p class="text-sm text-nvim-gray -mt-4 text-center"><strong>Figure 1.15:</strong> The Databricks swag we took home for placing in the top 3</p>
+
+Finally, thank you to the Department of Statistics for running the datathon, and an additional thank you to [Aaron Thompson](https://www.linkedin.com/in/adthompson81) and [Douglas Simpson](https://www.linkedin.com/in/douglas-simpson-65407124) for inviting us to present our work at the Data Science Education Workshop!
