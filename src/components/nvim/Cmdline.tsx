@@ -75,7 +75,8 @@ export default function Cmdline() {
     if (!match.takesArg) return runCommand(match.name);
     input.value = `${match.name} `;
     input.focus();
-    hidePum();
+    // Opens the argument list right away (:colorscheme's names), so a click can finish the command
+    renderPum();
   }
 
   createEffect(
