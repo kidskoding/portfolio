@@ -1,0 +1,366 @@
+---
+title: "What Daily Driving NixOS Taught Me About Declaring My Whole Computer"
+description: "I used to set up every computer one brew install at a time. NixOS let me write the whole operating system down in files instead, and after 1,277 commits, those files rebuild my laptop on any machine"
+pubDate: 2026-11-25
+pinned: true
+draft: true
+coverImage: "/blog/nixos-macchiato.jpg"
+coverCaption: "The NixOS snowflake in catppuccin macchiato colors"
+---
+
+import Chart from '../../../components/charts/Chart.astro';
+
+If you have used macOS before, chances are you have heard of **[Homebrew](https://brew.sh)**, or simply `brew`: the name of its command-line tool. Homebrew is one of the first things a lot of developers install on a new Mac because it turns installing software into a single efficient command: you type `brew install git`, and a few seconds later you have `git` installed!
+
+That is how I set up every computer I owned for years, first with `apt` on Debian, `pacman` on Arch Linux, and `brew` on a Mac. This worked out great, until I realized I wanted to have a record of what software I had installed on my previous computer. What I used to do was keep a record on Apple Notes with what software I needed to install everytime I were to switch to a new distro or happened to reinstall my operating system, which became painful because I would forget to write down certain things I installed.
+
+Fortunately, I was able to solve all of these problems with **[NixOS](https://nixos.org)**, the Linux distribution I believe is the best one out there, and in this post I'll show you why. NixOS makes your whole system, from packages to settings, **declarative**, **reproducible** and **immutable**.
+
+**On NixOS, you write your entire operating system down as code in the Nix programming language, from the kernel to every package and setting, and those same files build the same computer on any machine.**
+
+## The typical way of setting up a computer
+
+Homebrew is a tool known as a **package manager**, a program that downloads software, installs it on your system along with everything it depends on, and keeps it updated for you. Most Linux distributions come with one built in. Ubuntu and Debian use the **[Advanced Package Tool](https://wiki.debian.org/Apt)** (APT for short), which you run as `apt`, and Arch Linux uses [`pacman`](https://wiki.archlinux.org/title/Pacman), short for **pac**kage **man**ager!
+
+Whichever one I used, the first hour on a new machine always looked something like **Listing 1.1**. I would install my tools, turn on the services I needed, and paste in whatever fix I had found on a forum the last time something broke.
+
+```sh
+$ sudo apt install ripgrep ffmpeg docker.io
+$ brew install --cask obsidian
+$ sudo systemctl enable --now docker
+$ echo "options i915 enable_psr=0" | sudo tee /etc/modprobe.d/i915.conf
+```
+
+<p class="text-sm text-nvim-gray -mt-2 text-center"><strong>Listing 1.1:</strong> Installing packages with `apt` and `brew`, turning on a service with `systemctl`, and writing a kernel option into `/etc/modprobe.d`</p>
+
+All of these commands are **imperative**, which means that each one changes the machine right away and then it is done. That feels great in the moment, but **once a command finishes, the only record of what it did is the change it made to your machine.**
+
+I found that out the hard way every time I moved to a new computer. `brew list` and `apt list --installed` could show me what was installed, but they mixed my tools in with hundreds of dependencies I never asked for, and neither could tell me why I had installed something. The kernel option from that forum post was still sitting in `/etc/modprobe.d`, and I had long forgotten it was there.
+
+Homebrew does have a partial answer, the `Brewfile`, a file that lists your packages so `brew bundle` can install all of them on a new Mac at once. It only covers packages, though, so my services, system settings and kernel fixes still lived wherever I had put them by hand.
+
+## Meeting NixOS
+
+That is the problem NixOS was built to solve. NixOS is a Linux distribution where you don't install software by running commands at all. Instead, you describe the whole system in files written in **[Nix](https://nix.dev/tutorials/nix-language)**, a small language made for describing packages and settings.
+
+The main file is called `configuration.nix`. On a fresh install it lives at `/etc/nixos/configuration.nix`, and it describes the whole machine in one place: the packages you want installed, the services that should run, how your hardware is set up, the users on the computer, and even your time zone. **When you run `nixos-rebuild switch`, NixOS reads this file and builds a system that matches it.**
+
+This approach is called **declarative**: you declare what the computer should have, and NixOS works out how to get there. Installing a program means adding its name to a list called `environment.systemPackages`, as shown in **Listing 1.2**, which comes straight from my own `configuration.nix`:
+
+```nix
+environment.systemPackages = with pkgs; [
+  gdb
+  git
+  python315
+  unzip
+  vim
+  wget
+
+  # apt build-essential
+  stdenv.cc
+  gnumake
+];
+```
+
+<p class="text-sm text-nvim-gray -mt-2 text-center"><strong>Listing 1.2:</strong> `environment.systemPackages` in my `configuration.nix` installs these programs for every user on the laptop, including the C compiler and `make` that Ubuntu ships as `build-essential`</p>
+
+Services, hardware and system settings live in the same file, which is the part that `brew` and `apt` never covered for me. You can see a few of mine in **Listing 1.3**:
+
+```nix
+services.pipewire = {
+  enable = true;
+  pulse.enable = true;
+};
+
+hardware.bluetooth = {
+  enable = true;
+  powerOnBoot = true;
+};
+
+virtualisation.docker = {
+  enable = true;
+  storageDriver = "btrfs";
+};
+
+programs.steam.enable = true;
+```
+
+<p class="text-sm text-nvim-gray -mt-2 text-center"><strong>Listing 1.3:</strong> `configuration.nix` turns on PipeWire audio, Bluetooth, Docker with the btrfs storage driver, and Steam</p>
+
+If you compare that to **Listing 1.1**, there is no `systemctl enable`, no file written into `/etc`, and no install command anywhere. The line `virtualisation.docker.enable = true` installs Docker, starts it at boot and sets it up the way the file says, and **if I delete that line and rebuild, Docker and its service are both gone.** **Figure 1.1** puts the two approaches side by side.
+
+```text
+Imperative (apt, brew, pacman)       Declarative (NixOS)
+
+run a command                        edit a file
+      ↓                                    ↓
+the machine changes                  nixos-rebuild switch
+      ↓                                    ↓
+the command is forgotten             the machine matches the file
+      ↓                                    ↓
+the machine is the record            the file is the record
+```
+
+<p class="text-sm text-nvim-gray -mt-4 text-center"><strong>Figure 1.1:</strong> With imperative package managers the machine is the only record of its setup, and with NixOS the config files are</p>
+
+NixOS also makes all of this safe to experiment with. Every time you rebuild, NixOS saves the result as a **generation**, a numbered snapshot of the whole system, and keeps the old ones in the boot menu. This is what makes NixOS **immutable**: every package lives in `/nix/store`, which is read-only, so a rebuild never changes the packages your current generation uses. It builds the new generation next to the old one. **If a new generation breaks something, you can boot into yesterday's system,** as shown in **Figure 1.2**.
+
+<img
+  src="/blog/daily-driving-nixos/grub-generations.png"
+  alt="The catppuccin-themed GRUB boot menu listing NixOS Configuration 260 down to 254, built on November 24 and 25, 2026"
+  width="1040"
+  height="620"
+  loading="lazy"
+  decoding="async"
+/>
+
+<p class="text-sm text-nvim-gray -mt-4 text-center"><strong>Figure 1.2:</strong> GRUB's "All configurations" submenu on my ThinkPad lists my recent generations, newest first, so I can boot any of them</p>
+
+## Trying it on a spare machine first
+
+I didn't want to experiment on the laptop I used every day, so I first installed NixOS on a spare machine I didn't mind breaking. I started from the default `configuration.nix` and only declared something when I needed it. If I wanted a program, I added it to a list instead of reaching for an install command, and if Wi-Fi didn't connect, I fixed it in the config instead of in `/etc`.
+
+What convinced me to move my main laptop over was its graphics card. My laptop at the time, an HP Victus 16, had an NVIDIA GPU next to the Intel graphics built into its CPU, and getting NVIDIA's drivers working on Linux usually means following a long guide for your distribution. **On NixOS, the whole NVIDIA setup is one block in my config,** as shown in **Listing 1.4**:
+
+```nix
+services.xserver.videoDrivers = [ "nvidia" ];
+
+hardware.nvidia = {
+  modesetting.enable = true;
+  open = true;
+  package = config.boot.kernelPackages.nvidiaPackages.stable;
+  # ...
+
+  prime = {
+    offload = {
+      enable = true;
+      enableOffloadCmd = true;
+    };
+
+    intelBusId = "PCI:0:2:0";
+    nvidiaBusId = "PCI:1:0:0";
+  };
+};
+```
+
+<p class="text-sm text-nvim-gray -mt-2 text-center"><strong>Listing 1.4:</strong> `hardware.nvidia` installs NVIDIA's open kernel driver, and `prime.offload` keeps the laptop on its Intel graphics until an app asks for the NVIDIA card</p>
+
+Once that worked, I moved my main laptop over to NixOS and put the config in git on the very first day. Later I also turned it into a **[flake](https://wiki.nixos.org/wiki/Flakes)**, the Nix project format that pins the exact version of everything the config pulls in, which comes back later in this post.
+
+## Declaring my own programs too
+
+`configuration.nix` covers the system, but a lot of what makes a computer feel like mine lives in my home folder: my shell, my editor and the dotfiles that configure them. For that, I use **[Home Manager](https://github.com/nix-community/home-manager)**, a companion project that declares the programs and settings for your own user the same way NixOS declares the rest of the system. My everyday command-line tools are a list in my `home.nix`, as shown in **Listing 1.5**:
+
+```nix
+home.packages = with pkgs; [
+  fd
+  ffmpeg
+  imagemagick
+  jq
+  ripgrep
+  zoxide
+
+  # cloud
+  awscli2
+  databricks-cli
+  terraform
+];
+```
+
+<p class="text-sm text-nvim-gray -mt-2 text-center"><strong>Listing 1.5:</strong> `home.packages` in my `home.nix` lists the command-line tools installed for my user</p>
+
+Home Manager also configures the tools it installs. **Instead of hand-editing files like `~/.gitconfig` or `config.fish`, I describe how each core tool should behave, and Home Manager writes those config files for me.** **Listing 1.6** is my whole git setup:
+
+```nix
+programs.git = {
+  enable = true;
+
+  signing = {
+    format = "ssh";
+    key = "~/.ssh/id_ed25519.pub";
+    signByDefault = true;
+  };
+
+  settings = {
+    user.name = "Anirudh Konidala";
+    # ...
+    init.defaultBranch = "master";
+
+    alias = {
+      dlog = "!GIT_EXTERNAL_DIFF=difft git log --ext-diff -p";
+      dshow = "!GIT_EXTERNAL_DIFF=difft git show --ext-diff";
+    };
+  };
+};
+```
+
+<p class="text-sm text-nvim-gray -mt-2 text-center"><strong>Listing 1.6:</strong> `programs.git` signs every commit with my SSH key, sets the default branch, and adds `dlog` and `dshow` aliases that show diffs with `difft`</p>
+
+Those two aliases use `difft` (**[difftastic](https://github.com/Wilfred/difftastic)**, a diff tool that compares code by its syntax instead of line by line), and Home Manager installs it alongside git. My shell, prompt and terminal are declared the same way, so **the core of my everyday setup lives in the same repository as the rest of the system,** instead of as loose dotfiles I copy between machines.
+
+Slowly, the config turned into a record of every decision I made about my laptop, and over the next few months I found out how useful that record was.
+
+## Swapping my whole desktop
+
+In August, I decided to change my desktop. I had been using **[Hyprland](https://hyprland.org)**, a tiling Wayland compositor, which is the program that draws your windows and arranges them on screen. I wanted to try **[niri](https://github.com/YaLTeR/niri)**, which lays windows out on an endless horizontal strip that you scroll through, so every window keeps a usable size even on a laptop screen.
+
+On Arch, switching compositors would have meant uninstalling packages, deleting config folders and hoping nothing else depended on them. In my config, it took one new flake input, one new module for niri and one deleted module for Hyprland. **Everything Hyprland had installed disappeared on the next rebuild, because nothing in the config asked for it anymore.**
+
+## A black screen that stayed fixed
+
+A few weeks later, the Victus started showing a black screen for somewhere between 15 and 50 seconds every time it woke from sleep. I spent most of a weekend reading kernel logs before I found the cause: the display link failed to come back because of a power-saving feature called **panel self refresh**.
+
+On Arch, this is exactly the kind of fix I would have pasted into `/etc` like the last line of **Listing 1.1** and forgotten about. This time, it went into my config as a kernel parameter, along with a comment explaining what I had found, as shown in **Listing 1.7**:
+
+```diff
+       "rd.udev.log_level=3"
+       "udev.log_priority=3"
++      # eDP link training fails on every resume from s2idle (PSR aux error);
++      # screen stays black 15-50s. Disable panel self refresh. Fallback: i915.enable_dc=0
++      "i915.enable_psr=0"
+     ];
+```
+
+<p class="text-sm text-nvim-gray -mt-2 text-center"><strong>Listing 1.7:</strong> The `i915.enable_psr=0` kernel parameter in `boot.kernelParams` turns off panel self refresh, with a comment naming the cause and a fallback</p>
+
+That went in on September 6. It helped, but the black screen still came back once in a while, so on September 17 I added the fallback from my own comment, `i915.enable_dc=0`, which turns off the display's deeper power states. **This time the fix came with its reason attached, lived in my git history, and would follow my config to every future install.**
+
+## The update that broke my login
+
+Not every change went that smoothly. One Sunday night, I ran `nix flake update` to pull in newer packages, rebuilt, and went to bed. On Monday morning my login screen would not start, and I had a lecture in an hour.
+
+This is where the generations from **Figure 1.2** came in. I rebooted, picked the previous generation from the boot menu, and was at my desktop in under a minute. That evening, I tracked the problem down to a renamed option for my login greeter, fixed the config and rebuilt. You can also roll back without rebooting:
+
+```sh
+$ sudo nixos-rebuild switch --rollback
+```
+
+**With `apt` or `brew`, an update that breaks your login is a recovery project, but on NixOS it is a reboot.** Knowing that is what made me comfortable running `nixos-unstable`, the branch of NixOS that gets new packages first.
+
+## Moving to a new laptop
+
+The real test came at the end of October, when I moved to a ThinkPad E14 Gen 5 with an AMD CPU. My old laptop, the Victus, had Intel and NVIDIA graphics, so the two machines had almost nothing in common.
+
+Back in my Homebrew days, a new laptop meant a whole evening of digging through my shell history and old notes. This time I pointed the ThinkPad at my config and ran one rebuild.
+
+**About an hour later, I had my whole desktop back, down to the wallpaper and the music player.** The only real change was swapping the Intel and NVIDIA settings for two AMD kernel parameters.
+
+This is why I think NixOS is so cool: **my config is reproducible, which means that building it on a different machine gives you the same system,** with the same packages at the same versions and the same settings.
+
+It works because my config is a flake, and every flake comes with a `flake.lock` file that pins the exact version of everything it uses, including the exact commit of **[nixpkgs](https://github.com/NixOS/nixpkgs)**, the collection of more than 100,000 packages that NixOS installs from. **Figure 1.3** shows how one config fans out to every machine I use it on.
+
+```mermaid
+flowchart LR
+  F(flake.nix + modules):::cfg --> R(nixos-rebuild switch):::cmd
+  L(flake.lock):::lock --> R
+  R --> T(ThinkPad E14 Gen 5):::pc
+  R --> V(HP Victus 16):::pc
+  R --> Q(QEMU virtual machine):::vm
+  classDef cfg fill:var(--color-nvim-purple),color:var(--color-nvim-bg-hard)
+  classDef lock fill:var(--color-nvim-orange),color:var(--color-nvim-bg-hard)
+  classDef cmd fill:var(--color-nvim-blue),color:var(--color-nvim-bg-hard)
+  classDef pc fill:var(--color-nvim-green),color:var(--color-nvim-bg-hard)
+  classDef vm fill:var(--color-nvim-aqua),color:var(--color-nvim-bg-hard)
+```
+
+<p class="text-sm text-nvim-gray -mt-4 text-center"><strong>Figure 1.3:</strong> One config and one lock file build the same system on my ThinkPad, my old HP laptop and a virtual machine</p>
+
+You can see the lock file at work in my generation names. Both laptops built this config from the same nixpkgs commit, `c59305b`, which shows up in the version string `26.11.20261001.c59305b`. I can even try a change before it touches real hardware, because `nixos-rebuild build-vm` builds my whole config into a QEMU virtual machine. **Figure 1.4** shows the ThinkPad running the exact config my old laptop used to run.
+
+<img
+  src="/blog/daily-driving-nixos/fetch.png"
+  alt="Two terminals on the niri desktop: a cowsay quote on the left and fastfetch on the right showing NixOS 26.11, niri, noctalia and a ThinkPad E14 Gen 5"
+  width="1920"
+  height="1200"
+  loading="lazy"
+  decoding="async"
+/>
+
+<p class="text-sm text-nvim-gray -mt-4 text-center"><strong>Figure 1.4:</strong> `fastfetch` on the ThinkPad, running the same config that used to run my old laptop</p>
+
+> With `apt` or `brew`, moving to a new machine means remembering everything you did to the old one. With NixOS, you plug the config in and rebuild.
+
+## Four months later
+
+Since September, a small script of mine commits the config every time a rebuild succeeds, so the repository has two kinds of commits. Today it looks like **Table 1.1**:
+
+| Measure | Value |
+|---|---|
+| First commit | July 18, 2026 |
+| Total commits | 1,277 |
+| Commits I wrote by hand | 572 |
+| Commits made by my rebuild script | 705 |
+| Current generation on this laptop | 260 |
+
+<p class="text-sm text-nvim-gray -mt-4 text-center"><strong>Table 1.1:</strong> The size of my NixOS config repository as of November 25, 2026</p>
+
+In **Figure 1.5**, you can see how the work changed over time. In the summer, every commit was me figuring something out by hand, but **from October on, the script made most of the commits,** because by then most of my changes were small tweaks I rebuilt right away.
+
+<Chart
+  kind="hbar"
+  title="Commits to my NixOS config per month"
+  subtitle="November is counted through the 25th. The rebuild script started committing in September."
+  data={{
+    rows: [
+      { label: 'July', bars: [{ value: 73, color: 'blue', tip: 'July\n73 hand-written commits' }], valueText: '73' },
+      { label: 'August', bars: [{ value: 102, color: 'blue', tip: 'August\n102 hand-written commits' }], valueText: '102' },
+      { label: 'September', bars: [{ value: 254, color: 'blue', tip: 'September\n254 hand-written commits' }, { value: 106, color: 'green', tip: 'September\n106 rebuild commits' }], valueText: '360' },
+      { label: 'October', bars: [{ value: 114, color: 'blue', tip: 'October\n114 hand-written commits' }, { value: 360, color: 'green', tip: 'October\n360 rebuild commits' }], valueText: '474' },
+      { label: 'November', bars: [{ value: 29, color: 'blue', tip: 'November\n29 hand-written commits' }, { value: 239, color: 'green', tip: 'November\n239 rebuild commits' }], valueText: '268' },
+    ],
+  }}
+  options={{ step: 100, xTitle: 'Commits', yTitle: 'Month (2026)', legend: [{ label: 'Written by hand', color: 'blue' }, { label: 'Made by the rebuild script', color: 'green' }] }}
+  height={320}
+/>
+
+<p class="text-sm text-nvim-gray -mt-4 text-center"><strong>Figure 1.5:</strong> Hand-written and rebuild-script commits to my NixOS config for each month of 2026</p>
+
+**Figure 1.6** shows what all of those commits add up to on screen.
+
+<img
+  src="/blog/daily-driving-nixos/overview.png"
+  alt="niri's overview mode showing several windows on a scrolling strip, including a music player, an audio visualizer, a git forge and Obsidian"
+  width="1920"
+  height="1200"
+  loading="lazy"
+  decoding="async"
+/>
+
+<p class="text-sm text-nvim-gray -mt-4 text-center"><strong>Figure 1.6:</strong> niri's overview mode, with the noctalia bar at the top and every window on the current workspace</p>
+
+## What is still hard
+
+NixOS still has a learning curve, but **I hit it one problem at a time, whenever I need something new.**
+
+### Error messages
+
+Nix errors often point at the code that evaluated something rather than at the line you got wrong. When a build fails, I read the bottom of the trace first and work my way up.
+
+### Package names and builds that surprised me
+
+Some packages live under a name you wouldn't guess, like `pipes.sh`, which nixpkgs packages as `pipes`. I ended up installing Rails from RubyGems inside a project shell because the nixpkgs version didn't fit my projects, and Emacs kept starting under XWayland instead of native Wayland until I switched to its `pgtk` build.
+
+### Living on unstable
+
+`nixos-unstable` occasionally breaks something you depend on. In September, **[sops-nix](https://github.com/Mic92/sops-nix)**, the tool that decrypts my secrets, needed a newer Go compiler than nixpkgs had, so I carried an override for a few days until upstream caught up. **Rollbacks make that safe, but I still lose time whenever something upstream breaks.**
+
+## If you want to try it
+
+Here is what I would tell anyone trying NixOS for the first time:
+
+- **Try it on a spare machine first:** you can break it, start over, and learn without risking the laptop you need tomorrow.
+- **Start small, not from someone else's config:** a copied config gives you a system you can't explain, and you will spend the week debugging their decisions instead of making yours.
+- **Replace install commands with lines in a file:** every time you reach for `apt install` or `brew install`, add the package to your config instead.
+- **Learn things when you need them:** flakes, Home Manager and the rest make sense once you hit the problem they solve.
+- **Put the config in git on day one:** when something breaks, the history tells you what you changed and why.
+- **Write the reason next to every fix:** a comment like the one in **Listing 1.7** saves your future self a weekend.
+
+## What changed for me
+
+I still remember that first hour on every new laptop, typing `brew install` over and over and trying to remember what I had forgotten. Now that hour is one rebuild, and the list of everything it installs is a file I can read from top to bottom.
+
+**NixOS turned my computer from something I slowly lost track of into something I wrote down, with every package, service and fix in one place and a reason next to each one.** Declaring a whole computer takes more effort up front than typing `brew install`, but I only have to do it once.
+
+Write it down.
+Rebuild it anywhere.
+Never wonder how your computer got this way again.
