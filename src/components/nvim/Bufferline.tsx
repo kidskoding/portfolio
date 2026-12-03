@@ -60,9 +60,7 @@ export default function Bufferline(props: Props) {
               data-file={tab.dir ? `${tab.dir}/${tab.file}` : undefined}
             >
               <a href={tab.path} class="buf-link">
-                <span class={`buf-icon icon-${tab.icon}`} classList={{ 'file-label': isIndex }}>
-                  {devicons[tab.icon]}
-                </span>
+                <span class={`buf-icon icon-${tab.icon}${isIndex ? ' file-label' : ''}`}>{devicons[tab.icon]}</span>
                 <Show when={isIndex}>
                   <span class="noname-label">
                     <svg class="noname-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
