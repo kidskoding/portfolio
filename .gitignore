@@ -37,3 +37,6 @@ docs/
 # direnv
 .direnv/
 .env*
+
+# Playwright MCP snapshots and screenshots
+.playwright-mcp/
