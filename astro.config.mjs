@@ -24,7 +24,7 @@ const catppuccinMacchiatoDiff = {
 // https://astro.build/config
 export default defineConfig({
   site: 'https://anirudh-konidala.vercel.app',
-  redirects: { '/blog/vscode-to-neovim': '/blog/why-i-use-neovim-with-ai' },
+  redirects: { '/blog/vscode-to-neovim': '/blog/why-i-use-neovim-with-ai', '/license': '/credits' },
   integrations: [mdx(), solidJs()],
   markdown: {
     processor: satteri({ mdastPlugins: [mermaidPlugin] }),
