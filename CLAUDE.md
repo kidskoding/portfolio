@@ -70,7 +70,7 @@ src/
 │   ├── contact.astro
 │   ├── package-json.astro # Renders the real package.json (imported at build time) as a JSON buffer (/package-json)
 │   ├── rss.xml.ts         # RSS feed of non-draft blog posts; full post HTML rendered with the container API, root-relative src/href made absolute
-│   ├── license.astro      # License and credits: code MIT (LICENSE), writing CC BY 4.0 (LICENSE-CONTENT), photos all rights reserved, plus every third-party library, font, icon set and photo that ships; add a line when you add one
+│   ├── license.astro      # License and credits: reuse cards (code MIT (LICENSE), writing CC BY 4.0 (LICENSE-CONTENT), photos all rights reserved), then credit cards grouped Built with / Design / Inspired by; logos live in src/assets/credits/ (named after the GitHub org) and load via import.meta.glob; add a card when you add a library, font or icon set
 │   ├── checkhealth.astro  # Colophon (font, theme, inspiration, stack) styled as nvim's :checkhealth report; opens as the health:// scratch buffer, not in the explorer; versions read from package.json
 │   └── blog/
 └── styles/

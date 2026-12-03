@@ -1,99 +1,152 @@
 ---
 import Layout from '../layouts/Layout.astro';
 
-const a = (href: string, text: string) =>
-  `<a href="${href}" class="text-nvim-blue underline hover:text-nvim-aqua transition-colors">${text}</a>`;
-const gh = (repo: string, text = repo) => a(`https://github.com/${repo}`, text);
-const ghLicense = (repo: string, license: string, file = 'blob/main/LICENSE') =>
-  a(`https://github.com/${repo}/${file}`, license);
-const OFL = (txt: string) => a(`/fonts/${txt}`, 'SIL OFL 1.1');
-
-const licenses = [
+const reuse = [
   {
-    part: 'Source code',
-    license: `${a('https://github.com/kidskoding/portfolio/blob/master/LICENSE', 'MIT')}: use it however you like, keep the copyright notice`,
+    what: 'Code',
+    license: 'MIT',
+    href: 'https://github.com/kidskoding/portfolio/blob/master/LICENSE',
+    detail: 'Use the code that runs this site however you like, as long as you keep the copyright notice',
   },
   {
-    part: 'Blog posts and project write-ups, with their diagrams and charts',
-    license: `${a('https://creativecommons.org/licenses/by/4.0/', 'CC BY 4.0')}: share or adapt them, credit me and link back`,
+    what: 'Writing',
+    license: 'CC BY 4.0',
+    href: 'https://creativecommons.org/licenses/by/4.0/',
+    detail: 'Share or adapt my blog posts and project write-ups, as long as you credit me and link back',
   },
-  { part: 'Photos of me', license: 'All rights reserved, please ask before reusing them' },
-  { part: 'Third-party libraries, fonts, icons and images', license: 'Their own licenses, which are credited below' },
+  {
+    what: 'Photos of me',
+    license: 'All rights reserved',
+    detail: 'These are not licensed for reuse, so please ask me first',
+  },
 ];
+
+const logos = import.meta.glob<{ default: ImageMetadata }>('../assets/credits/*', { eager: true });
+const logo = (file: string) => logos[`../assets/credits/${file}`].default.src;
 
 const credits = [
   {
-    group: 'Libraries',
-    rows: [
-      [gh('withastro/astro', 'Astro'), 'Builds the site and runs page transitions', ''],
-      [
-        a('https://gsap.com/', 'GSAP'),
-        'Page-entry animations',
-        `${a('https://gsap.com/standard-license', 'GSAP Standard License')} (free, not open source)`,
-      ],
-      [gh('chartjs/Chart.js', 'Chart.js'), 'Charts in blog posts', ''],
-      [gh('tailwindlabs/tailwindcss', 'Tailwind CSS'), 'Stylesheet', ''],
-      [gh('shikijs/shiki', 'Shiki'), 'Code highlighting, with diff deletions recolored and italics removed', ''],
-      [
-        gh('lukilabs/beautiful-mermaid', 'beautiful-mermaid'),
-        'Diagram SVGs, patched to size labels for a monospace font',
-        '',
-      ],
-    ],
-  },
-  {
-    group: 'Colors, fonts and icons',
-    rows: [
-      [
-        gh('catppuccin/catppuccin', 'Catppuccin'),
-        `Macchiato palette and code theme, through ${gh('catppuccin/tailwindcss', '@catppuccin/tailwindcss')}`,
-        '',
-      ],
-      [
-        gh('JetBrains/JetBrainsMono', 'JetBrains Mono 2.304'),
-        'All text, subset to Latin and symbols',
-        `${OFL('JetBrainsMono-OFL.txt')}, © The JetBrains Mono Project Authors`,
-      ],
-      [
-        a('https://www.nerdfonts.com/', 'JetBrains Mono Nerd Font Propo'),
-        'The four file icons, which Nerd Fonts takes from Seti-UI, Devicons, Octicons (MIT) and Material Design Icons (Apache 2.0)',
-        OFL('jetbrains-nerd-OFL.txt'),
-      ],
-      [gh('nvim-tree/nvim-web-devicons', 'nvim-web-devicons'), 'Which icon and color each file type gets', ''],
-      [gh('phosphor-icons/core', 'Phosphor Icons'), 'Icons on the skills page', ''],
-      [
-        gh('simple-icons/simple-icons', 'Simple Icons'),
-        'Brand logos on the skills and certificates pages',
-        ghLicense('simple-icons/simple-icons', 'CC0 1.0', 'blob/develop/LICENSE.md'),
-      ],
-    ],
-  },
-  {
-    group: 'Images',
-    rows: [
-      [
-        a('https://www.pexels.com/photo/candies-and-chocolate-bars-on-black-surface-14147300/', 'Candy photo'),
-        `Cover of the ${a('/blog/halloween-candy-food-allergies/', 'Halloween candy post')}, from Pexels`,
-        a('https://www.pexels.com/license/', 'Pexels License'),
-      ],
+    group: 'Built with',
+    items: [
+      {
+        name: 'Astro',
+        href: 'https://github.com/withastro/astro',
+        logo: 'withastro.png',
+        use: 'The web framework this site is built with. It turns each page into static HTML and handles the transitions between pages',
+      },
+      {
+        name: 'SolidJS',
+        href: 'https://github.com/solidjs/solid',
+        logo: 'solidjs.png',
+        use: 'Runs the interactive parts of the site: the tabs, file tree, finder, command line and blog charts',
+      },
+      {
+        name: 'Tailwind CSS',
+        href: 'https://github.com/tailwindlabs/tailwindcss',
+        logo: 'tailwindlabs.png',
+        use: 'The CSS framework used for the colors, spacing and layout of every page',
+      },
+      {
+        name: 'GSAP',
+        href: 'https://gsap.com/',
+        logo: 'greensock.png',
+        use: 'The animation library that fades each page in when it loads',
+      },
+      {
+        name: 'Chart.js',
+        href: 'https://github.com/chartjs/Chart.js',
+        logo: 'chartjs.png',
+        use: 'Draws the interactive charts in blog posts',
+      },
+      {
+        name: 'Shiki',
+        href: 'https://github.com/shikijs/shiki',
+        logo: 'shikijs.png',
+        use: "Colors the code blocks in blog posts to match the site's theme",
+      },
+      {
+        name: 'beautiful-mermaid',
+        href: 'https://github.com/lukilabs/beautiful-mermaid',
+        logo: 'lukilabs.png',
+        use: 'Turns the Mermaid diagrams in blog posts into images when the site builds',
+      },
     ],
   },
   {
     group: 'Design',
-    rows: [
-      [
-        gh('neovim/neovim', 'Neovim'),
-        'The whole look; the home page reproduces the text of <code>:intro</code>',
-        `${ghLicense('neovim/neovim', 'Apache 2.0', 'blob/master/LICENSE.txt')}, parts under the Vim license`,
-      ],
-      [
-        `${gh('akinsho/bufferline.nvim', 'bufferline.nvim')}, ${gh('folke/snacks.nvim', 'snacks.nvim')}, ${gh('nvim-lualine/lualine.nvim', 'lualine.nvim')}, ${gh('nvim-telescope/telescope.nvim', 'telescope.nvim')}`,
-        "Reference for the tabs, file tree, statusline and finder, redrawn in this site's own HTML and CSS without their code",
-        '',
-      ],
+    items: [
+      {
+        name: 'Catppuccin',
+        href: 'https://github.com/catppuccin/catppuccin',
+        logo: 'catppuccin.png',
+        use: 'The color palette for the site, in its Macchiato flavor, and the color theme for code blocks',
+      },
+      {
+        name: 'JetBrains Mono',
+        href: 'https://github.com/JetBrains/JetBrainsMono',
+        logo: 'JetBrains.png',
+        use: 'The font used for all the text on this website',
+      },
+      {
+        name: 'Nerd Fonts',
+        href: 'https://www.nerdfonts.com/',
+        logo: 'nerd-fonts.svg',
+        use: 'Provides the file-type icons in the tabs, file tree and statusline',
+      },
+      {
+        name: 'nvim-web-devicons',
+        href: 'https://github.com/nvim-tree/nvim-web-devicons',
+        use: 'Decides which icon and color each file type gets, the same way it does in Neovim',
+      },
+      {
+        name: 'Phosphor Icons',
+        href: 'https://github.com/phosphor-icons/core',
+        logo: 'phosphor-icons.png',
+        use: 'The icon set on the skills page for tools without a brand logo',
+      },
+      {
+        name: 'Simple Icons',
+        href: 'https://github.com/simple-icons/simple-icons',
+        logo: 'simple-icons.png',
+        use: 'The brand logos on the skills and certificates pages',
+      },
+    ],
+  },
+  {
+    group: 'Inspired by',
+    items: [
+      {
+        name: 'Neovim',
+        href: 'https://github.com/neovim/neovim',
+        logo: 'neovim.png',
+        use: 'The editor this whole site is designed after, and the one I write code in',
+      },
+      {
+        name: 'bufferline.nvim',
+        href: 'https://github.com/akinsho/bufferline.nvim',
+        use: 'The tabs along the top of the page',
+      },
+      {
+        name: 'snacks.nvim',
+        href: 'https://github.com/folke/snacks.nvim',
+        use: 'The file explorer on the left',
+      },
+      {
+        name: 'lualine.nvim',
+        href: 'https://github.com/nvim-lualine/lualine.nvim',
+        use: 'The statusline at the bottom',
+      },
+      {
+        name: 'telescope.nvim',
+        href: 'https://github.com/nvim-telescope/telescope.nvim',
+        logo: 'nvim-telescope.png',
+        use: 'The fuzzy finder you open with Ctrl+K',
+      },
     ],
   },
 ];
+
+const link = 'text-nvim-blue underline hover:text-nvim-aqua transition-colors';
 ---
 
 <Layout
@@ -108,107 +161,92 @@ const credits = [
       License and credits
     </h1>
     <p class="text-text-muted mt-3 text-base" data-animate>
-      what you can reuse, and what this site borrows
+      what you can reuse, and what this site is built with
     </p>
 
-    <article class="credits-doc mt-10 rounded-xl border border-border-subtle bg-bg-card p-6 sm:p-8" data-animate>
-      <section>
-        <h2 class="text-lg font-semibold text-nvim-green">License</h2>
-        <p class="text-text-secondary mt-3 leading-relaxed">© 2026 Anirudh Konidala</p>
-        <table class="mt-4">
-          <tbody>
-            {licenses.map((row) => (
-              <tr>
-                <th scope="row">{row.part}</th>
-                <td set:html={row.license} />
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
-
-      <section>
-        <h2 class="text-lg font-semibold text-nvim-green">Credits</h2>
-        <p class="text-text-secondary mt-3 leading-relaxed">
-          Everything below is MIT-licensed unless another license is named under it.
-        </p>
-        {credits.map((group) => (
-          <>
-            <h3 class="mt-6 font-semibold text-nvim-yellow">{group.group}</h3>
-            <table class="mt-2">
-              <thead>
-                <tr>
-                  <th scope="col">Name</th>
-                  <th scope="col">Used for</th>
-                </tr>
-              </thead>
-              <tbody>
-                {group.rows.map(([name, use, license]) => (
-                  <tr>
-                    <td>
-                      <Fragment set:html={name} />
-                      {license && <span class="lic" set:html={license} />}
-                    </td>
-                    <td set:html={use} />
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </>
+    <section class="mt-10" data-animate>
+      <h2 class="text-lg font-semibold text-text-primary">Reusing my work</h2>
+      <div class="mt-4 grid gap-4 sm:grid-cols-3">
+        {reuse.map((item) => (
+          <div class="glow-card p-5 flex flex-col gap-2" data-vim-item>
+            <h3 class="text-sm font-semibold text-nvim-green">{item.what}</h3>
+            {item.href ? (
+              <a href={item.href} target="_blank" rel="noopener noreferrer" class={`text-sm font-semibold ${link}`}>
+                {item.license}
+              </a>
+            ) : (
+              <p class="text-sm font-semibold text-nvim-yellow">{item.license}</p>
+            )}
+            <p class="text-sm text-text-secondary leading-relaxed">{item.detail}</p>
+          </div>
         ))}
-      </section>
+      </div>
+      <p class="mt-4 text-sm text-text-muted">© 2026 Anirudh Konidala</p>
+    </section>
 
-      <section>
-        <h2 class="text-lg font-semibold text-nvim-green">Trademarks</h2>
-        <p class="text-text-secondary mt-3 leading-relaxed">
-          Company, school and certificate issuer logos, brand icons and project names belong to their owners. I use them
-          to show where I worked, studied or earned a certificate and which tools I use; none of those owners endorses
-          this site.
-        </p>
-      </section>
-    </article>
+    <section class="mt-12" data-animate>
+      <h2 class="text-lg font-semibold text-text-primary">Credits</h2>
+      <p class="text-text-secondary mt-1 text-sm">
+        This site is built on the open source work of others. Thank you to everyone behind these projects!
+      </p>
+      <div class="mt-6 space-y-8">
+        {credits.map((group) => (
+          <div>
+            <h3 class="text-sm font-semibold text-nvim-yellow">{group.group}</h3>
+            <div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {group.items.map((item) => (
+                <a
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="glow-card p-4 flex items-start gap-3 transition-colors hover:bg-bg-card-hover"
+                  data-vim-item
+                >
+                  {item.logo && (
+                    <span class="w-10 h-10 rounded-lg border border-border-default bg-bg-secondary/80 overflow-hidden flex items-center justify-center shrink-0">
+                      <img
+                        src={logo(item.logo)}
+                        alt=""
+                        width="40"
+                        height="40"
+                        loading="lazy"
+                        class={
+                          item.logo.endsWith('.svg') ? 'w-full h-full object-contain p-1' : 'w-full h-full object-cover'
+                        }
+                      />
+                    </span>
+                  )}
+                  <span class="flex flex-col gap-1 min-w-0">
+                    <span class="text-sm font-semibold text-nvim-green">{item.name}</span>
+                    <span class="text-xs text-text-secondary leading-relaxed">{item.use}</span>
+                  </span>
+                </a>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      <p class="mt-6 text-sm text-text-muted leading-relaxed">
+        The Neovim plugins were redrawn here in plain HTML and CSS, without their code. Each project keeps its own
+        license, and the font licenses ship next to the fonts:{' '}
+        <a href="/fonts/JetBrainsMono-OFL.txt" class={link}>
+          JetBrains Mono
+        </a>{' '}
+        and{' '}
+        <a href="/fonts/jetbrains-nerd-OFL.txt" class={link}>
+          Nerd Fonts
+        </a>
+        , both under the SIL Open Font License 1.1.
+      </p>
+    </section>
+
+    <section class="mt-12" data-animate>
+      <h2 class="text-lg font-semibold text-text-primary">Trademarks</h2>
+      <p class="text-text-secondary mt-2 text-sm leading-relaxed">
+        Company, school and certificate issuer logos, brand icons and project names belong to their owners. I use them
+        to show where I worked, studied or earned a certificate and which tools I use; none of those owners endorses
+        this site.
+      </p>
+    </section>
   </main>
 </Layout>
-
-<style>
-  .credits-doc :global(section + section) {
-    margin-top: 2.5rem;
-  }
-  .credits-doc table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: var(--text-sm);
-    line-height: 1.6;
-  }
-  .credits-doc th,
-  .credits-doc td {
-    text-align: left;
-    vertical-align: top;
-    padding: 0.5rem 1rem 0.5rem 0;
-    border-bottom: 1px solid var(--color-nvim-bg2);
-    color: var(--color-text-secondary);
-  }
-  .credits-doc thead th {
-    color: var(--color-nvim-fg3);
-    font-weight: 500;
-  }
-  .credits-doc tbody th {
-    color: var(--color-text-primary);
-    font-weight: 500;
-    width: 40%;
-  }
-  .credits-doc tbody td:first-child {
-    color: var(--color-text-primary);
-    width: 35%;
-  }
-  .lic {
-    display: block;
-    color: var(--color-nvim-fg3);
-  }
-  .credits-doc :global(code) {
-    color: var(--color-nvim-green);
-    background: var(--color-nvim-bg-hard);
-    padding: 0.1em 0.35em;
-    border-radius: 0.25rem;
-  }
-</style>
