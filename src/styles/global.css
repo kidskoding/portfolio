@@ -519,6 +519,24 @@ html[data-entering] [data-animate] {
   stroke-width: 1;
 }
 
+/* :colorscheme flavors other than macchiato: Shiki ships their colors as --shiki-<flavor> variables
+   (astro.config.mjs); the sh-* spans from shell-prompt.mjs keep their own palette-token colors */
+html.latte .astro-code,
+html.latte .astro-code span:not([class*='sh-']) {
+  color: var(--shiki-latte) !important;
+  background-color: var(--shiki-latte-bg) !important;
+}
+html.frappe .astro-code,
+html.frappe .astro-code span:not([class*='sh-']) {
+  color: var(--shiki-frappe) !important;
+  background-color: var(--shiki-frappe-bg) !important;
+}
+html.mocha .astro-code,
+html.mocha .astro-code span:not([class*='sh-']) {
+  color: var(--shiki-mocha) !important;
+  background-color: var(--shiki-mocha-bg) !important;
+}
+
 /* Shiki code blocks: padded, tight line boxes, no spacer tricks */
 .blog-content pre {
   margin: 1rem 0;
