@@ -41,6 +41,10 @@ export default function Statusline(props: Props) {
         master
       </div>
       <div class="sl-c">
+        {/* LazyVim's lualine_c: the filetype icon (icon_only) right before the file name; [No Name] has none */}
+        <span class={`sl-ft-icon sl-c-icon icon-${props.icon}${props.isIndex ? ' file-label' : ''}`} aria-hidden="true">
+          {devicons[props.icon]}
+        </span>
         <span classList={{ 'file-label': props.isIndex }}>{props.file}</span>
         <Show when={props.isIndex}>
           <span class="noname-label">[No Name]</span>
