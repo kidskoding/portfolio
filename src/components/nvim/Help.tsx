@@ -36,7 +36,7 @@ export default function Help() {
           <dt>space bd</dt>
           <dd>close buffer</dd>
           <dt>:</dt>
-          <dd>command line &mdash; tab completes; :q :e file :bn :bp :help :checkhealth :intro</dd>
+          <dd>command line &mdash; tab completes; :q :e file :bn :bp :help :checkhealth :intro :colorscheme</dd>
           <dt>?</dt>
           <dd>this help</dd>
         </dl>

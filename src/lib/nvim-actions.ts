@@ -24,6 +24,17 @@ import {
   TREE_HIDDEN_KEY,
 } from './nvim-store';
 
+const COLORSCHEME_KEY = 'nvim:colorscheme';
+// catppuccin.nvim's names; plain `catppuccin` is the site default, macchiato
+export const COLORSCHEMES = [
+  'catppuccin',
+  'catppuccin-latte',
+  'catppuccin-frappe',
+  'catppuccin-macchiato',
+  'catppuccin-mocha',
+];
+const FLAVORS = ['latte', 'frappe', 'macchiato', 'mocha'];
+
 export interface Tab {
   path: string;
   file: string;
@@ -156,6 +167,23 @@ function fuzzyOpen(query: string) {
   navigate(best.path);
 }
 
+// :colorscheme with no name echoes the current one, like nvim; the choice outlives the session (localStorage)
+function colorscheme(name: string) {
+  const html = document.documentElement;
+  if (!name) return showMessage(`catppuccin-${FLAVORS.find((f) => html.classList.contains(f)) ?? 'macchiato'}`);
+  if (!COLORSCHEMES.includes(name)) return showMessage(`E185: Cannot find color scheme '${name}'`, true);
+  const flavor = name === 'catppuccin' ? 'macchiato' : name.slice('catppuccin-'.length);
+  html.classList.remove(...FLAVORS);
+  html.classList.add(flavor);
+  try {
+    if (flavor === 'macchiato') localStorage.removeItem(COLORSCHEME_KEY);
+    else localStorage.setItem(COLORSCHEME_KEY, flavor);
+  } catch {
+    // storage blocked (private window): the scheme still applies until the next full load
+  }
+  hideCmdline();
+}
+
 export function runCommand(raw: string) {
   const line = raw.trim();
   const [command = '', ...rest] = line.split(/\s+/);
@@ -241,6 +269,11 @@ export function runCommand(raw: string) {
       sessionStorage.setItem(RELAUNCH_KEY, 'true');
       hideCmdline();
       navigate('/');
+      break;
+    case 'colo':
+    case 'color':
+    case 'colorscheme':
+      colorscheme(arg);
       break;
     case 'noh':
     case 'nohlsearch':

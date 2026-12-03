@@ -37,7 +37,7 @@ const projects = (await getCollection('projects', ({ data }) => import.meta.env.
 ---
 
 <!doctype html>
-<html lang="en" style="background:var(--catppuccin-color-base)">
+<html lang="en" class="macchiato" style="background:var(--catppuccin-color-base)">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -60,6 +60,22 @@ const projects = (await getCollection('projects', ({ data }) => import.meta.env.
     {description && <meta name="twitter:description" content={description} />}
     {imageUrl && <meta name="twitter:image" content={imageUrl} />}
     <ClientRouter />
+    <!-- :colorscheme choice (lib/nvim-actions.ts), applied before paint and again after each soft navigation swaps <html> -->
+    <script is:inline>
+      (() => {
+        if (window.__colorscheme) return;
+        window.__colorscheme = true;
+        const apply = () => {
+          try {
+            const flavor = localStorage.getItem('nvim:colorscheme');
+            if (['latte', 'frappe', 'mocha'].includes(flavor))
+              document.documentElement.classList.replace('macchiato', flavor);
+          } catch {}
+        };
+        apply();
+        document.addEventListener('astro:after-swap', apply);
+      })();
+    </script>
   </head>
   <body class="bg-bg-primary text-text-primary text-base font-sans min-h-screen antialiased overflow-x-hidden">
     <div class="orb orb-1" aria-hidden="true"></div>

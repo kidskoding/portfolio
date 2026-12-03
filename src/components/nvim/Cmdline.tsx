@@ -1,15 +1,17 @@
 import { createEffect, createSignal, For, on } from 'solid-js';
-import { hideCmdline, openCmdline, runCommand } from '../../lib/nvim-actions';
+import { COLORSCHEMES, hideCmdline, openCmdline, runCommand } from '../../lib/nvim-actions';
 import { cmd } from '../../lib/nvim-store';
 
 // Ex commands the completion popup offers: built-ins first, then plugin user commands, the order nvim lists them.
-// takesArg ones fill the line and wait for an argument instead of running on click.
+// takesArg ones fill the line and wait for an argument instead of running on click; args lists the ones to complete.
 // Add new ones to runCommand in lib/nvim-actions.ts too.
-const COMMANDS: { name: string; takesArg?: boolean }[] = [
+type Item = { name: string; takesArg?: boolean; args?: string[]; label?: string };
+const COMMANDS: Item[] = [
   { name: 'bdelete' },
   { name: 'bnext' },
   { name: 'bprevious' },
   { name: 'checkhealth' },
+  { name: 'colorscheme', takesArg: true, args: COLORSCHEMES },
   { name: 'edit', takesArg: true },
   { name: 'help' },
   { name: 'intro' },
@@ -27,7 +29,7 @@ export default function Cmdline() {
   // wildmenu state: what was typed before Tab, and which match is selected (-1 = the typed text itself)
   const [typed, setTyped] = createSignal('');
   const [index, setIndex] = createSignal(-1);
-  const [matches, setMatches] = createSignal<typeof COMMANDS>([]);
+  const [matches, setMatches] = createSignal<Item[]>([]);
   // index -1 before any Tab leaves aria-selected off every item, as nvim shows no selection yet
   const [cycled, setCycled] = createSignal(false);
 
@@ -36,13 +38,24 @@ export default function Cmdline() {
     setIndex(-1);
     setCycled(false);
   }
-  // Completes the command name only; once an argument starts (a space), nvim stops offering commands
+  // Completes the command name; after a space, the argument of a command that lists args (:colo<Space> gives the schemes)
   function renderPum() {
     if (!input) return;
     setTyped(input.value);
     setIndex(-1);
     setCycled(false);
     const needle = input.value.toLowerCase();
+    const withArg = input.value.match(/^(\S+)\s+(\S*)$/);
+    if (withArg) {
+      const [, typedCmd, partial] = withArg;
+      const command = COMMANDS.find(({ name, args }) => args && typedCmd.length >= 4 && name.startsWith(typedCmd));
+      setMatches(
+        (command?.args ?? [])
+          .filter((arg) => arg.startsWith(partial))
+          .map((arg) => ({ name: `${typedCmd} ${arg}`, label: arg })),
+      );
+      return;
+    }
     setMatches(/\s/.test(input.value) ? [] : COMMANDS.filter(({ name }) => name.toLowerCase().startsWith(needle)));
   }
   function selectPum(next: number) {
@@ -155,7 +168,7 @@ export default function Cmdline() {
                 aria-selected={cycled() ? i() === index() : undefined}
                 onClick={() => pickPum(i())}
               >
-                {match.name}
+                {match.label ?? match.name}
               </li>
             )}
           </For>
