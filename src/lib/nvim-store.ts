@@ -19,6 +19,8 @@ export const [cmd, setCmd] = createSignal<CmdState>({ kind: 'hidden' });
 export const [telescopeOpen, setTelescopeOpen] = createSignal(false);
 export const [treeHidden, setTreeHiddenSignal] = createSignal(false);
 export const [drawerOpen, setDrawerOpen] = createSignal(false);
+// catppuccin flavor on <html>; ColorschemeMenu reads it on mount, :colorscheme sets it
+export const [flavor, setFlavor] = createSignal('macchiato');
 // Buffer paths in bufferline order; the page's own buffer is added on load (Bufferline.tsx)
 export const [opened, setOpenedSignal] = createSignal<string[]>([]);
 

@@ -13,6 +13,7 @@ import {
   readOpened,
   RELAUNCH_KEY,
   setCmd,
+  setFlavor,
   setHelpOpen,
   setMode,
   setOpened,
@@ -175,6 +176,7 @@ function colorscheme(name: string) {
   const flavor = name === 'catppuccin' ? 'macchiato' : name.slice('catppuccin-'.length);
   html.classList.remove(...FLAVORS);
   html.classList.add(flavor);
+  setFlavor(flavor);
   try {
     if (flavor === 'macchiato') localStorage.removeItem(COLORSCHEME_KEY);
     else localStorage.setItem(COLORSCHEME_KEY, flavor);

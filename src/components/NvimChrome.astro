@@ -7,6 +7,7 @@ import Explorer from './nvim/Explorer';
 import Help from './nvim/Help';
 import Statusline from './nvim/Statusline';
 import TreeTrigger from './nvim/TreeTrigger';
+import ColorschemeMenu from './nvim/ColorschemeMenu';
 import VimLayer from './nvim/VimLayer';
 
 interface Props {
@@ -84,6 +85,7 @@ const inSrc = activeIcon !== 'json' && activeIcon !== 'checkhealth';
       </span>
       {currentPath === '/' && <span class="noname-text">[No Name]</span>}
     </span>
+    <ColorschemeMenu client:load />
   </div>
 
   <div class="nvim-main">
@@ -162,6 +164,99 @@ const inSrc = activeIcon !== 'json' && activeIcon !== 'checkhealth';
     font-size: var(--text-sm);
     line-height: 1.4;
     cursor: pointer;
+  }
+  /* Titlebar flavor picker (nvim/ColorschemeMenu.tsx), mirrored from the Explorer button on the right */
+  .nvim-scheme {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 60;
+  }
+  .nvim-scheme-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--color-nvim-bg3);
+    background: var(--color-nvim-bg1);
+    color: var(--color-nvim-fg2);
+    padding: 1px 7px;
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    line-height: 1.4;
+    cursor: pointer;
+  }
+  .nvim-scheme-trigger:hover,
+  .nvim-scheme-trigger[aria-expanded='true'] {
+    color: var(--color-nvim-yellow);
+    border-color: var(--color-nvim-yellow);
+  }
+  .scheme-swatch {
+    width: 0.7em;
+    height: 0.7em;
+    border-radius: 50%;
+    background: var(--catppuccin-color-mauve);
+    box-shadow: 0 0 0 2px var(--catppuccin-color-base);
+  }
+  .nvim-scheme-menu {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 4px);
+    min-width: 16ch;
+    margin: 0;
+    padding: 2px 0;
+    list-style: none;
+    background: var(--color-nvim-bg1);
+    border: 1px solid var(--color-nvim-bg3);
+    text-align: left;
+  }
+  .nvim-scheme-menu button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 3px 10px;
+    border: 0;
+    background: none;
+    color: var(--color-nvim-fg2);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    cursor: pointer;
+  }
+  /* PmenuSel colors, like the command line's completion popup */
+  .nvim-scheme-menu button:hover,
+  .nvim-scheme-menu button:focus-visible {
+    background: var(--color-nvim-bg3);
+    color: var(--color-nvim-fg);
+    outline: none;
+  }
+  .nvim-scheme-menu button[aria-checked='true'] {
+    color: var(--color-nvim-yellow);
+  }
+  .scheme-chips {
+    display: inline-flex;
+    gap: 2px;
+    padding: 2px;
+    border-radius: 3px;
+    background: var(--catppuccin-color-base);
+    border: 1px solid var(--catppuccin-color-surface1);
+  }
+  .scheme-chips > span {
+    width: 0.55em;
+    height: 0.55em;
+    border-radius: 50%;
+  }
+  .scheme-chips > span:nth-child(1) {
+    background: var(--catppuccin-color-mauve);
+  }
+  .scheme-chips > span:nth-child(2) {
+    background: var(--catppuccin-color-green);
+  }
+  .scheme-chips > span:nth-child(3) {
+    background: var(--catppuccin-color-peach);
+  }
+  .scheme-chips > span:nth-child(4) {
+    background: var(--catppuccin-color-blue);
   }
   /* Highlight follows the shell's tree state, which is right in the server HTML, so it never flickers on navigation */
   .nvim-tree-trigger:hover,
@@ -739,6 +834,18 @@ const inSrc = activeIcon !== 'json' && activeIcon !== 'checkhealth';
       position: static;
       transform: none;
       flex-shrink: 0;
+    }
+    /* Last in the flow, pushed to the right edge; the swatch alone keeps the title room on phones */
+    .nvim-scheme {
+      position: relative;
+      right: auto;
+      top: auto;
+      transform: none;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+    .scheme-name {
+      display: none;
     }
 
     .nvim-titlebar > span {
