@@ -48,7 +48,7 @@ src/
 │   ├── language-colors.ts # GitHub language hex per language (fixed colors, never themed)
 │   ├── devicons.ts     # nvim-web-devicons glyphs for file icons (tree, tabs, statusline, Telescope)
 │   ├── project-sort.ts # Shared gallery and case-study ordering
-│   ├── certificates.ts # Certificates; each lists its files (served from public/certs/), one gets a View Certificate link, several get a View Certificates list
+│   ├── certificates.ts # Certificates; `files` holds the certificate's own file (at most one, served from public/certs/, shown as View Certificate), `courses` the sub-course certificates of a professional certificate, shown in CertCard.astro as linked boxes on a tree line. certificates.astro groups Meta and Anthropic cards under plain (non-collapsible) issuer headers
 │   └── milestones.ts   # Career milestones shown by GitLog.astro
 ├── lib/
 │   ├── charts.ts     # Chart.js setup + per-kind config builders; colors are names resolved from --color-nvim-* at runtime, so charts follow the theme. Reads the DOM at import, so ChartFigure imports it inside onMount

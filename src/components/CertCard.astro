@@ -7,6 +7,7 @@ interface Props {
 }
 
 const { cert } = Astro.props;
+const courses = cert.courses ?? [];
 ---
 
 <div class="glow-card p-5 flex flex-col gap-4 transition-all duration-300 hover:bg-bg-card-hover" data-vim-item>
@@ -34,6 +35,41 @@ const { cert } = Astro.props;
     </div>
   )}
 
+  {courses.length > 0 && (
+    <div class="flex flex-col gap-2 font-mono text-xs">
+      <p class="text-text-muted">{courses.length} courses</p>
+      <ul class="cert-courses">
+        {courses.map((course) => (
+          <li>
+            <a
+              href={course.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="group/course flex items-start justify-between gap-3 px-3 py-2 border border-border-subtle bg-bg-secondary/40 hover:border-border-default hover:bg-bg-secondary transition-colors duration-200"
+            >
+              <span class="leading-snug text-text-secondary group-hover/course:text-text-primary transition-colors duration-200">
+                {course.name}
+              </span>
+              <svg
+                width="12"
+                height="12"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                aria-hidden="true"
+                class="shrink-0 mt-0.5 text-nvim-blue group-hover/course:text-nvim-aqua transition-colors duration-200"
+              >
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+              </svg>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )}
+
   {cert.files.length === 1 && (
     <div class="mt-auto">
       <a
@@ -50,6 +86,7 @@ const { cert } = Astro.props;
           stroke="currentColor"
           stroke-width="2"
           aria-hidden="true"
+          class="shrink-0"
         >
           <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
           <polyline points="14 2 14 8 20 8" />
@@ -58,43 +95,38 @@ const { cert } = Astro.props;
       </a>
     </div>
   )}
-
-  {cert.files.length > 1 && (
-    <details class="mt-auto group border border-border-subtle bg-bg-secondary/40">
-      <summary class="cursor-pointer list-none px-3 py-2 text-xs font-mono text-nvim-blue hover:text-nvim-aqua transition-colors duration-200">
-        <span class="inline-flex items-center gap-1.5">
-          <span aria-hidden="true" class="text-text-muted transition-transform duration-200 group-open:rotate-90">
-            ›
-          </span>
-          View Certificates ({cert.files.length})
-        </span>
-      </summary>
-      <ul class="px-3 pb-3 space-y-1.5">
-        {cert.files.map((file) => (
-          <li>
-            <a
-              href={file.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex items-center gap-1.5 text-xs font-mono text-nvim-blue hover:text-nvim-aqua transition-colors duration-200"
-            >
-              <svg
-                width="12"
-                height="12"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                aria-hidden="true"
-              >
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                <polyline points="14 2 14 8 20 8" />
-              </svg>
-              {file.name}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </details>
-  )}
 </div>
+
+<style>
+  .cert-courses {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-left: 0.3em;
+    padding-left: 1rem;
+  }
+
+  .cert-courses > li {
+    position: relative;
+  }
+
+  .cert-courses > li::before {
+    content: '';
+    position: absolute;
+    left: -1rem;
+    top: -0.5rem;
+    width: 0.75rem;
+    height: calc(50% + 0.5rem);
+    border-left: 1px solid var(--color-border-default);
+    border-bottom: 1px solid var(--color-border-default);
+  }
+
+  .cert-courses > li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: -1rem;
+    top: 50%;
+    bottom: -0.5rem;
+    border-left: 1px solid var(--color-border-default);
+  }
+</style>

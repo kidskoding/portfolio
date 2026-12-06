@@ -13,6 +13,7 @@ export interface Certificate {
   issuerLogo?: string;
   issuedDate: string;
   files: CertificateFile[];
+  courses?: CertificateFile[];
   skills: string[];
 }
 
@@ -59,6 +60,17 @@ export const certificates: Certificate[] = [
     issuer: 'Snowflake',
     issuedDate: 'May 2026',
     files: [{ name: 'Snowflake Data Engineering', href: '/certs/snowflake-de.pdf' }],
+    courses: [
+      {
+        name: 'Intro to Snowflake for Devs, Data Scientists, Data Engineers',
+        href: '/certs/coursera-snowflake-intro.pdf',
+      },
+      {
+        name: 'Introduction to Modern Data Engineering with Snowflake',
+        href: '/certs/coursera-snowflake-modern-de.pdf',
+      },
+      { name: 'Advanced Data Engineering with Snowflake', href: '/certs/coursera-snowflake-advanced-de.pdf' },
+    ],
     skills: ['Snowflake', 'Data Engineering'],
   },
   {
@@ -82,7 +94,8 @@ export const certificates: Certificate[] = [
     name: 'Meta Front End Development Capstone',
     issuer: 'Meta',
     issuedDate: 'Aug 2024',
-    files: [
+    files: [],
+    courses: [
       { name: 'Introduction to Front-End Development', href: '/certs/coursera-intro-to-front-end.pdf' },
       { name: 'Programming with JavaScript', href: '/certs/coursera-meta-js.pdf' },
       { name: 'HTML and CSS in depth', href: '/certs/coursera-html-css-advanced.pdf' },
@@ -96,7 +109,8 @@ export const certificates: Certificate[] = [
     name: 'Meta Backend Development Capstone',
     issuer: 'Meta',
     issuedDate: 'Aug 2024',
-    files: [
+    files: [],
+    courses: [
       { name: 'Programming in Python', href: '/certs/coursera-python.pdf' },
       { name: 'Version Control', href: '/certs/coursera-version-control.pdf' },
     ],
