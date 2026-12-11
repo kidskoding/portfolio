@@ -5,7 +5,7 @@ export function nixSnippet() {
     name: 'nix-snippet',
     preprocess(code, options) {
       if (options.lang !== 'nix') return;
-      const firstLine = code.split('\n').find((line) => line.trim()) ?? '';
+      const firstLine = code.split('\n').find((line) => line.trim() && !line.trim().startsWith('#')) ?? '';
       options.grammarContextCode = STARTS_WITH_BINDING.test(firstLine) ? '{\n' : undefined;
     },
   };

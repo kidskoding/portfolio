@@ -55,7 +55,7 @@ src/
 │   ├── nvim-store.ts # Solid signals the shell islands share (mode, pending keys, cmdline, help, telescope, tree, opened buffers) + sessionStorage keys; module-level, so state survives soft navigation while islands remount
 │   ├── nvim-actions.ts # Ex commands (runCommand), buffer switching/closing, :e fuzzy open, mode refresh
 │   ├── mermaid.mjs   # Sätteri mdast plugin: ```mermaid fences → inline SVG at build time (beautiful-mermaid)
-│   ├── nix-snippet.mjs # Shiki transformer: a ```nix fence that starts with a binding (`a.b = …`) is tokenized as if inside `{`, so snippet keys color like the full file instead of falling into invalid scopes
+│   ├── nix-snippet.mjs # Shiki transformer: a ```nix fence whose first non-comment line is a binding (`a.b = …`) is tokenized as if inside `{`, so snippet keys color like the full file instead of falling into invalid scopes
 │   └── shell-prompt.mjs # Shiki transformer: `$ `/`PS> ` lines in shell and ansi fences colored like fish (sh-* classes in global.css)
 ├── layouts/
 │   ├── Layout.astro  # Root HTML shell, global GSAP animation

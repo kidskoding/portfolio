@@ -180,21 +180,28 @@ Every name in that list comes from **[nixpkgs](https://github.com/NixOS/nixpkgs)
 Services, hardware and system settings live in the same file, which is the part that `pacman` and `brew` never covered for me. You can see a few of mine in **Listing 1.5**:
 
 ```nix
+# PipeWire handles all sound on the system
 services.pipewire = {
   enable = true;
+  # lets apps written for PulseAudio play sound through PipeWire
   pulse.enable = true;
 };
 
+# installs the Bluetooth stack and runs its service
 hardware.bluetooth = {
   enable = true;
+  # powers on the Bluetooth adapter at boot
   powerOnBoot = true;
 };
 
+# installs Docker and starts its daemon at boot
 virtualisation.docker = {
   enable = true;
+  # stores images and containers as btrfs subvolumes, since my disk is btrfs
   storageDriver = "btrfs";
 };
 
+# installs Steam along with the 32-bit libraries its games need
 programs.steam.enable = true;
 ```
 
