@@ -9,6 +9,7 @@ import catppuccinMocha from '@shikijs/themes/catppuccin-mocha';
 import { satteri } from '@astrojs/markdown-satteri';
 import { mermaidPlugin } from './src/lib/mermaid.mjs';
 import { shellPrompt } from './src/lib/shell-prompt.mjs';
+import { nixSnippet } from './src/lib/nix-snippet.mjs';
 
 import solidJs from '@astrojs/solid-js';
 
@@ -35,7 +36,7 @@ export default defineConfig({
   integrations: [mdx(), solidJs()],
   markdown: {
     processor: satteri({ mdastPlugins: [mermaidPlugin] }),
-    shikiConfig: { themes: codeThemes, defaultColor: 'macchiato', transformers: [shellPrompt()] },
+    shikiConfig: { themes: codeThemes, defaultColor: 'macchiato', transformers: [shellPrompt(), nixSnippet()] },
   },
   vite: {
     plugins: [tailwindcss()],
