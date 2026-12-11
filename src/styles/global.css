@@ -444,6 +444,43 @@ html[data-entering] [data-animate] {
   margin: 0.25rem 0;
 }
 
+.blog-content .diagram {
+  margin: 1rem 0 1.5rem;
+  padding: 1rem;
+  overflow-x: auto;
+  border-radius: 0.5rem;
+  background: var(--color-nvim-bg-hard);
+}
+
+.blog-content .diagram svg {
+  display: block;
+  width: 100%;
+  max-width: 720px;
+  height: auto;
+  margin: 0 auto;
+  font-family: var(--font-mono);
+}
+
+.blog-content .diagram-label {
+  fill: var(--color-nvim-fg);
+  font-size: 14px;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.blog-content .diagram-title {
+  font-size: 14px;
+  font-weight: 700;
+  dominant-baseline: central;
+}
+
+.blog-content .diagram-edge {
+  fill: none;
+  stroke: var(--color-nvim-gray);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
 .blog-content .mermaid-diagram {
   margin: 1rem 0 1.5rem;
   padding: 0.75rem;

@@ -1,0 +1,80 @@
+---
+const machines = [
+  { y: 30, label: 'ThinkPad E14 Gen 5' },
+  { y: 108, label: 'HP Victus 16' },
+  { y: 186, label: 'QEMU virtual machine' },
+];
+---
+
+<figure class="diagram">
+  <svg
+    viewBox="0 0 720 252"
+    role="img"
+    aria-label="flake.nix with its modules and flake.lock feed nixos-rebuild switch, which builds the same system on a ThinkPad E14 Gen 5, an HP Victus 16 and a QEMU virtual machine."
+  >
+    <defs>
+      <marker id="arrow-machines" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M0 0 10 5 0 10z" class="fill-nvim-gray"></path>
+      </marker>
+    </defs>
+
+    <rect
+      x="16"
+      y="70"
+      width="196"
+      height="44"
+      rx="8"
+      class="fill-nvim-bg stroke-nvim-purple"
+      stroke-width="1.5"
+    ></rect>
+    <text x="114" y="92" class="diagram-label">
+      flake.nix + modules
+    </text>
+    <rect
+      x="16"
+      y="146"
+      width="196"
+      height="44"
+      rx="8"
+      class="fill-nvim-bg stroke-nvim-purple"
+      stroke-width="1.5"
+    ></rect>
+    <text x="114" y="168" class="diagram-label">
+      flake.lock
+    </text>
+
+    <path d="M212 92H236V168H212M236 130H262" class="diagram-edge" marker-end="url(#arrow-machines)"></path>
+
+    <rect
+      x="264"
+      y="106"
+      width="226"
+      height="48"
+      rx="8"
+      class="fill-nvim-bg stroke-nvim-blue"
+      stroke-width="1.5"
+    ></rect>
+    <text x="377" y="130" class="diagram-label">
+      <tspan class="fill-nvim-green">$ </tspan>nixos-rebuild switch
+    </text>
+
+    <path d="M490 130H510M510 52V208" class="diagram-edge"></path>
+    {machines.map((machine) => (
+      <g>
+        <path d={`M510 ${machine.y + 22}H518`} class="diagram-edge" marker-end="url(#arrow-machines)" />
+        <rect
+          x="520"
+          y={machine.y}
+          width="192"
+          height="44"
+          rx="8"
+          class="fill-nvim-bg stroke-nvim-green"
+          stroke-width="1.5"
+        />
+        <text x="616" y={machine.y + 22} class="diagram-label">
+          {machine.label}
+        </text>
+      </g>
+    ))}
+  </svg>
+</figure>

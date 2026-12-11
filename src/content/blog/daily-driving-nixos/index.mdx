@@ -8,6 +8,9 @@ coverCaption: "The NixOS snowflake in catppuccin macchiato colors"
 ---
 
 import Chart from '../../../components/charts/Chart.astro';
+import ImperativeVsDeclarative from '../../../components/diagrams/ImperativeVsDeclarative.astro';
+import RebuildFlow from '../../../components/diagrams/RebuildFlow.astro';
+import OneConfigManyMachines from '../../../components/diagrams/OneConfigManyMachines.astro';
 
 Before NixOS, I used **[Fedora](https://fedoraproject.org)** and **[Arch Linux](https://archlinux.org)**, along with a Mac with **[Homebrew](https://brew.sh)** for a couple of years. I set up every one of those machines the same way: one install command at a time, plus whatever settings and fixes I picked up along the way.
 
@@ -212,17 +215,7 @@ programs.steam.enable = true;
 
 If you compare that to **Listing 1.1**, there is no `systemctl enable`, no file written into `/etc`, and no install command anywhere. The line `virtualisation.docker.enable = true` installs Docker, starts it at boot and sets it up the way the file says, and **if I delete that line and rebuild, Docker and its service are both gone.** **Figure 1.1** puts the two approaches side by side.
 
-```text
-Imperative (pacman, brew)            Declarative (NixOS)
-
-run a command                        edit a file
-      ↓                                    ↓
-the machine changes                  nixos-rebuild switch
-      ↓                                    ↓
-the command is forgotten             the machine matches the file
-      ↓                                    ↓
-the machine is the record            the file is the record
-```
+<ImperativeVsDeclarative />
 
 <p class="text-sm text-nvim-gray -mt-4 text-center"><strong>Figure 1.1:</strong> With imperative package managers the machine is the only record of its setup, and with NixOS the config files are</p>
 
@@ -263,33 +256,7 @@ $ readlink -f /etc/hosts
 
 The system I'm running right now has a closure of 3,913 store paths, a complete list of what it's made of, which my Arch machine could never give me. `/run/current-system` is a link to the one that ties them together. **Figure 1.2** shows how a rebuild gets from my config to that link.
 
-```mermaid
-flowchart TD
-  C(configuration.nix):::cfg --> R(nixos-rebuild switch):::cmd
-  L(flake.lock):::lock --> R
-  subgraph store ["/nix/store"]
-    G("…-git-2.56.1"):::pkg
-    P("…-python3-3.15.2"):::pkg
-    H("…-hosts"):::pkg
-    S("…-nixos-system-nixos"):::sys
-  end
-  R --> G
-  R --> P
-  R --> H
-  G --> S
-  P --> S
-  H --> S
-  S --> N(new generation):::gen
-  N --> B(GRUB boot menu):::boot
-  N --> CS("/run/current-system"):::boot
-  classDef cfg fill:var(--color-nvim-purple),color:var(--color-nvim-bg-hard)
-  classDef lock fill:var(--color-nvim-orange),color:var(--color-nvim-bg-hard)
-  classDef cmd fill:var(--color-nvim-blue),color:var(--color-nvim-bg-hard)
-  classDef pkg fill:var(--color-nvim-yellow),color:var(--color-nvim-bg-hard)
-  classDef sys fill:var(--color-nvim-pink),color:var(--color-nvim-bg-hard)
-  classDef gen fill:var(--color-nvim-green),color:var(--color-nvim-bg-hard)
-  classDef boot fill:var(--color-nvim-aqua),color:var(--color-nvim-bg-hard)
-```
+<RebuildFlow />
 
 <p class="text-sm text-nvim-gray -mt-4 text-center"><strong>Figure 1.2:</strong> `nixos-rebuild switch` puts every package into `/nix/store`, builds the system on top of them, and saves the result as a new generation</p>
 
@@ -558,19 +525,7 @@ It didn't work on the first try. My first rebuild started at 5:54 in the evening
 
 The `flake.lock` from earlier is what made that rebuild **reproducible**. It pins the exact commit of nixpkgs, so both laptops built every package they share from the same recipes, at the same versions, into the same store paths. **Figure 1.4** shows how one config fans out to every machine I use it on.
 
-```mermaid
-flowchart LR
-  F(flake.nix + modules):::cfg --> R(nixos-rebuild switch):::cmd
-  L(flake.lock):::lock --> R
-  R --> T(ThinkPad E14 Gen 5):::pc
-  R --> V(HP Victus 16):::pc
-  R --> Q(QEMU virtual machine):::vm
-  classDef cfg fill:var(--color-nvim-purple),color:var(--color-nvim-bg-hard)
-  classDef lock fill:var(--color-nvim-orange),color:var(--color-nvim-bg-hard)
-  classDef cmd fill:var(--color-nvim-blue),color:var(--color-nvim-bg-hard)
-  classDef pc fill:var(--color-nvim-green),color:var(--color-nvim-bg-hard)
-  classDef vm fill:var(--color-nvim-aqua),color:var(--color-nvim-bg-hard)
-```
+<OneConfigManyMachines />
 
 <p class="text-sm text-nvim-gray -mt-4 text-center"><strong>Figure 1.4:</strong> One config and one lock file build the same system on my ThinkPad, my old HP laptop and a virtual machine</p>
 

@@ -1,0 +1,78 @@
+---
+const steps = [
+  ['run a command', 'edit a file'],
+  ['the machine changes', 'nixos-rebuild switch'],
+  ['the command is forgotten', 'the machine matches the file'],
+  ['the machine is the record', 'the file is the record'],
+];
+const columns = [
+  { x: 40, title: 'Imperative (pacman, brew)', titleClass: 'fill-nvim-orange', lastStroke: 'stroke-nvim-red' },
+  { x: 380, title: 'Declarative (NixOS)', titleClass: 'fill-nvim-blue', lastStroke: 'stroke-nvim-green' },
+];
+const boxWidth = 300;
+const boxHeight = 40;
+const rowGap = 64;
+const top = 52;
+---
+
+<figure class="diagram">
+  <svg
+    viewBox="0 0 720 308"
+    role="img"
+    aria-label="Imperative setup: run a command, the machine changes, the command is forgotten, the machine is the record. Declarative setup: edit a file, nixos-rebuild switch, the machine matches the file, the file is the record."
+  >
+    <defs>
+      <marker
+        id="arrow-imperative"
+        viewBox="0 0 10 10"
+        refX="9"
+        refY="5"
+        markerWidth="7"
+        markerHeight="7"
+        orient="auto"
+      >
+        <path d="M0 0 10 5 0 10z" class="fill-nvim-gray"></path>
+      </marker>
+    </defs>
+    {columns.map((column, columnIndex) => (
+      <g>
+        <text x={column.x + boxWidth / 2} y="26" text-anchor="middle" class={`diagram-title ${column.titleClass}`}>
+          {column.title}
+        </text>
+        {steps.map((pair, row) => {
+          const y = top + row * rowGap;
+          const isLast = row === steps.length - 1;
+          const isCommand = columnIndex === 1 && row === 1;
+          return (
+            <g>
+              <rect
+                x={column.x}
+                y={y}
+                width={boxWidth}
+                height={boxHeight}
+                rx="8"
+                class={`fill-nvim-bg ${isLast ? column.lastStroke : 'stroke-nvim-bg3'}`}
+                stroke-width="1.5"
+              />
+              <text x={column.x + boxWidth / 2} y={y + boxHeight / 2} class="diagram-label">
+                {isCommand && <tspan class="fill-nvim-green">$ </tspan>}
+                {pair[columnIndex]}
+              </text>
+              {!isLast && (
+                <line
+                  x1={column.x + boxWidth / 2}
+                  y1={y + boxHeight}
+                  x2={column.x + boxWidth / 2}
+                  y2={y + rowGap - 2}
+                  class="stroke-nvim-gray"
+                  stroke-width="1.5"
+                  marker-end="url(#arrow-imperative)"
+                />
+              )}
+            </g>
+          );
+        })}
+      </g>
+    ))}
+  </svg>
+</figure>
