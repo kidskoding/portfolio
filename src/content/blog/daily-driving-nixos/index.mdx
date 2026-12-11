@@ -28,7 +28,7 @@ On Arch, setting up a new machine looked something like **Listing 1.1**. I would
 $ sudo pacman -S ripgrep neovim docker obsidian
 # start Docker now, and again at every boot
 $ sudo systemctl enable --now docker
-# a fix from a forum: turn off a power-saving feature of the Intel graphics driver
+# turn off a power-saving feature of the Intel graphics driver
 $ echo "options i915 enable_psr=0" | sudo tee /etc/modprobe.d/i915.conf
 ```
 
@@ -331,7 +331,7 @@ Because a store path depends only on what went into it, the same config built fr
 For a program I only need once, Nix has an even shorter path. `nix run` downloads a package from nixpkgs and runs it, and `nix shell` opens a shell with the packages you name on its `PATH`. Neither one adds anything to your config:
 
 ```sh
-# download cowsay, run it once, and leave nothing in my config
+# download cowsay and run it once
 $ nix run nixpkgs#cowsay -- "I was never installed"
 # open a shell where ffmpeg and yt-dlp exist until I exit it
 $ nix shell nixpkgs#ffmpeg nixpkgs#yt-dlp
@@ -386,7 +386,7 @@ home.packages = with pkgs; [
   ffmpeg # converts audio and video
   imagemagick # edits images from the command line
   jq # reads and filters JSON
-  ripgrep # searches inside files, a faster grep
+  ripgrep # searches the text inside files
   zoxide # a cd that remembers the folders I visit
 
   # cloud
@@ -418,7 +418,7 @@ programs.git = {
     # ...
     init.defaultBranch = "master";
 
-    # git dlog and git dshow show diffs with difftastic, which understands the code's syntax
+    # git dlog and git dshow show diffs with difftastic, which compares code by its syntax tree
     alias = {
       dlog = "!GIT_EXTERNAL_DIFF=difft git log --ext-diff -p";
       dshow = "!GIT_EXTERNAL_DIFF=difft git show --ext-diff";
