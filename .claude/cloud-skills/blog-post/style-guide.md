@@ -64,6 +64,19 @@ Then Y happened.
 That forced me to understand Z.
 ```
 
+## Story Arc for Switching Posts
+
+A post about leaving one tool or workflow for another is the author's own troubleshooting story, and the fix only lands after the reader has felt every problem it fixes. Blog posts are personal, so build it in this order:
+
+1. **The old way, as the author used it:** their real tools and commands (`dnf`, `pacman`) in a listing, not a general explainer of the category or of tools they never used.
+2. **The incident, shown exactly:** the command, error or screen that broke it (`rm -fr ~ /a` next to the `rm -fr ~/a` they meant), then the mechanism behind it.
+3. **The workaround and why it failed, in depth:** show it (a mockup of the notes list they kept), then take it apart one concrete failure at a time.
+4. **Every pain point of the old way, with its mechanism:** for package managers, the dependencies an install pulls in, what removal leaves behind (orphaned dependencies, saved config files, the home folder) and software installed outside the package manager. Give the problem the same depth as the fix.
+5. **The new tool's mechanism:** how it works and why that removes each pain point, shown with real output from the author's machine.
+6. **How it played out:** dated events from the author's history, each calling back to the problem it answers ("nothing gets left behind the way `electron43` was").
+
+Each section answers the question the one before it raised, and the ending echoes the opening incident. That is what makes the post read like a story instead of a feature list.
+
 ## Technical Depth
 
 Do not dumb down the engineering. Another developer should learn something. Good material: architecture and dependency diagrams, small code snippets, before/after designs, simplified data flows, type signatures, config snippets, failure scenarios, trade-offs.
@@ -221,7 +234,7 @@ Run this on every finished post, whatever its mode, before the humanizer pass:
 - **Bold:** every `##`, `###`, and section intro has 1–3 bold key lines; reading only the bold tells the argument; bold followed by more text ends with a colon, otherwise the bold line gets its own paragraph (Bold).
 - **Language names:** **Python**, **Lua**, **JSON** bold in prose, never in backticks.
 - **Pull quotes:** 1–3 blockquotes, each at the end of the section that earns it.
-- **Figures, tables and listings:** numbered in order, introduced in bold in the sentence before ("In **Figure 1.2**, …"), captioned underneath. Code the prose discusses is a listing ("**Listing 1.1:** the agent added `Cancelled` but missed the `match`"), the way The Rust Book does it. The command output that follows gets a plain lead-in ("Here's the error:") and no caption or number. One-line commands and two-line config stay uncaptioned. Captions say plainly what the code does, naming its identifiers ("`parse_port` in Rust returns a `Result`, and `main` tries to use it as a plain `u16`"), never a clever turn of phrase ("a function that can fail, called as if it couldn't"). Captions go through the humanizer like any other prose. Captions end without a trailing period ("…returns a `Result`</p>", not "…returns a `Result`.</p>"), and so do other one-line labels: `coverCaption`, the `description` frontmatter, alt text and chart titles. Full-sentence paragraphs and list items keep their periods. Each type keeps its own counter in reading order (Listing 1.1, Figure 1.1, Listing 1.2, Table 1.1).
+- **Figures, tables and listings:** numbered in order, introduced in bold in the sentence before ("In **Figure 1.2**, …"), captioned underneath. Code the prose discusses is a listing ("**Listing 1.1:** the agent added `Cancelled` but missed the `match`"), the way The Rust Book does it. The command output that follows gets a plain lead-in ("Here's the error:") and no caption or number. One-line commands and two-line config stay uncaptioned. Captions say plainly what the code does, naming its identifiers ("`parse_port` in Rust returns a `Result`, and `main` tries to use it as a plain `u16`"), never a clever turn of phrase ("a function that can fail, called as if it couldn't"). Captions go through the humanizer like any other prose. Captions end without a trailing period ("…returns a `Result`</p>", not "…returns a `Result`.</p>"), and so do other one-line labels: `coverCaption`, the `description` frontmatter, alt text and chart titles. Full-sentence paragraphs and list items keep their periods. Each type keeps its own counter in reading order (Listing 1.1, Figure 1.1, Listing 1.2, Table 1.1). An illustrative mockup that recreates something from the story (a notes-app list, a chat) gets no numbered caption: the sentence before introduces it ("it looked something like this:"), and any prose that describes it must match what it shows.
 - **Punctuation:** no em or en dashes in prose.
 - **Build:** run the target's build check last.
 

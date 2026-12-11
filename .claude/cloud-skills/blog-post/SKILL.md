@@ -101,6 +101,8 @@ Decide where the post goes before Stage 5:
 - **Every finished post gets the Formatting Pass** in `style-guide.md` (paragraph length, bold per section including the opening's thesis, pull quotes, figure numbering), not only the humanizer.
 - **Technical arguments need evidence, not adjectives:** real commands, measured numbers, and source-checked facts, with every "all/only/every" claim verified (Making a technical case in `style-guide.md`).
 - **When the user wants a story and has none, use a true moment from the work itself** (a mistake caught while drafting, a check that failed) instead of inventing one, and list it back for them to confirm.
+- **"No need for a figure" means no numbered caption, not no visual.** When the user says an illustrative mockup doesn't need to be a figure, keep the mockup and drop only its `Figure 1.x` caption. Never delete a visual the user didn't ask to remove (Formatting Pass in `style-guide.md`).
+- **Switching posts give the old way's problems the same depth as the fix:** the author's real old tools first, the incident shown exactly, the failed workaround shown and taken apart, every pain point with its mechanism, then the new tool's answer to each, with callbacks (Story Arc for Switching Posts in `style-guide.md`).
 - **The first answer is almost never a full draft.** The user wants an editor. Generating 2,000 words before the thesis is agreed wastes the most valuable step.
 - **Never invent numbers, quotes, error messages, or events.** If a detail is missing, ask for it or leave it out.
 - **Introduce every person, creator or group on first mention.** Not every reader follows streaming, sports or the industry; give a sentence or two on who they are and what they're known for (Introduce People in `style-guide.md`).
