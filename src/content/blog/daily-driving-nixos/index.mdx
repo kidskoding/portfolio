@@ -24,8 +24,11 @@ Fedora and Arch each come with a tool known as a **package manager**, a program 
 On Arch, setting up a new machine looked something like **Listing 1.1**. I would install my tools, turn on the services I needed, and paste in whatever fix I had found on a forum the last time something broke.
 
 ```sh
+# install the programs
 $ sudo pacman -S ripgrep neovim docker obsidian
+# start Docker now, and again at every boot
 $ sudo systemctl enable --now docker
+# a fix from a forum: turn off a power-saving feature of the Intel graphics driver
 $ echo "options i915 enable_psr=0" | sudo tee /etc/modprobe.d/i915.conf
 ```
 
@@ -157,15 +160,16 @@ Reading about all of this was one thing, but I didn't want to experiment on the 
 This approach is called **declarative**: you declare what the computer should have, and NixOS works out how to get there. Installing a program means adding its name to a list called `environment.systemPackages`, as shown in **Listing 1.4**, which comes straight from my own `configuration.nix`:
 
 ```nix
+# programs installed for every user; `with pkgs;` lets me write gdb instead of pkgs.gdb
 environment.systemPackages = with pkgs; [
-  gdb
+  gdb # debugger
   git
-  python315
+  python315 # Python 3.15
   unzip
   vim
-  wget
+  wget # downloads files from the command line
 
-  # apt build-essential
+  # a C compiler and make, what apt's build-essential gives you
   stdenv.cc
   gnumake
 ];
@@ -327,7 +331,9 @@ Because a store path depends only on what went into it, the same config built fr
 For a program I only need once, Nix has an even shorter path. `nix run` downloads a package from nixpkgs and runs it, and `nix shell` opens a shell with the packages you name on its `PATH`. Neither one adds anything to your config:
 
 ```sh
+# download cowsay, run it once, and leave nothing in my config
 $ nix run nixpkgs#cowsay -- "I was never installed"
+# open a shell where ffmpeg and yt-dlp exist until I exit it
 $ nix shell nixpkgs#ffmpeg nixpkgs#yt-dlp
 ```
 
@@ -338,20 +344,27 @@ Both land in the store like everything else, and garbage collection removes them
 The graphics card is what convinced me. My laptop at the time, an HP Victus 16, had an NVIDIA GPU next to the Intel graphics built into its CPU, and getting NVIDIA's drivers working on Linux usually means following a long guide for your distribution, which is all the NVIDIA line on my old note could tell me: follow the wiki again. **On NixOS, the whole NVIDIA setup is one block in my config,** as shown in **Listing 1.6**:
 
 ```nix
+# use NVIDIA's own driver instead of the open-source nouveau
 services.xserver.videoDrivers = [ "nvidia" ];
 
 hardware.nvidia = {
+  # lets the kernel set the display mode, which Wayland compositors need
   modesetting.enable = true;
+  # NVIDIA's open-source kernel module, for RTX 20-series cards and newer
   open = true;
+  # the stable driver, built for the kernel I'm running
   package = config.boot.kernelPackages.nvidiaPackages.stable;
   # ...
 
+  # PRIME: the Intel graphics draw the screen, and the NVIDIA GPU only runs what I send it
   prime = {
     offload = {
       enable = true;
+      # adds the nvidia-offload command, which runs one program on the NVIDIA GPU
       enableOffloadCmd = true;
     };
 
+    # where each GPU sits on the PCI bus, as lspci reports it
     intelBusId = "PCI:0:2:0";
     nvidiaBusId = "PCI:1:0:0";
   };
@@ -367,13 +380,14 @@ Once that worked, I moved my main laptop over to NixOS, and on July 18 I put the
 `configuration.nix` covers the system, but a lot of what makes a computer feel like mine lives in my home folder: my shell, my editor and the dotfiles that configure them. For that, I use **[Home Manager](https://github.com/nix-community/home-manager)**, a companion project that declares the programs and settings for your own user the same way NixOS declares the rest of the system, and my config has used it since its first commit. My everyday command-line tools are a list in my `home.nix`, as shown in **Listing 1.7**:
 
 ```nix
+# command-line tools installed for my user only
 home.packages = with pkgs; [
-  fd
-  ffmpeg
-  imagemagick
-  jq
-  ripgrep
-  zoxide
+  fd # finds files by name, a faster find
+  ffmpeg # converts audio and video
+  imagemagick # edits images from the command line
+  jq # reads and filters JSON
+  ripgrep # searches inside files, a faster grep
+  zoxide # a cd that remembers the folders I visit
 
   # cloud
   awscli2
@@ -388,19 +402,23 @@ Home Manager also configures the tools it installs. **Instead of hand-editing fi
 
 ```nix
 programs.git = {
+  # installs git and writes its config file for me
   enable = true;
 
+  # signs every commit with my SSH key
   signing = {
     format = "ssh";
     key = "~/.ssh/id_ed25519.pub";
     signByDefault = true;
   };
 
+  # everything that would otherwise go in ~/.gitconfig
   settings = {
     user.name = "Anirudh Konidala";
     # ...
     init.defaultBranch = "master";
 
+    # git dlog and git dshow show diffs with difftastic, which understands the code's syntax
     alias = {
       dlog = "!GIT_EXTERNAL_DIFF=difft git log --ext-diff -p";
       dshow = "!GIT_EXTERNAL_DIFF=difft git show --ext-diff";
@@ -459,26 +477,30 @@ That day, I started moving my dev shells to **[devenv](https://devenv.sh)**, a t
 
 ```nix
 { pkgs, ... }: {
+  # Rust, at the version pinned in rust-toolchain.toml
   languages.rust = {
     enable = true;
     toolchainFile = ./rust-toolchain.toml;
   };
 
+  # JavaScript, with bun to run it and install packages
   languages.javascript = {
     enable = true;
     bun.enable = true;
   };
 
+  # Python, with uv to install packages
   languages.python = {
     enable = true;
     uv.enable = true;
   };
 
+  # extra tools on my PATH while I'm inside this project
   packages = with pkgs; [
-    bacon
-    trunk
-    wasm-pack
-    just
+    bacon # reruns cargo check every time I save
+    trunk # builds and serves Rust web apps
+    wasm-pack # compiles Rust to WebAssembly
+    just # runs the project's commands from a justfile
     # ...
   ];
 }
@@ -494,16 +516,17 @@ devenv can also run services for a project. My Rails shell used to run on SQLite
 packages = with pkgs; [
   ruby_3_4
 
-  # native-gem build deps
+  # libraries that gems with C extensions compile against
   libyaml
   openssl
   zlib
 
-  # nokogiri
+  # nokogiri, Ruby's HTML and XML parser, builds against these two
   libxml2
   libxslt
 ];
 
+# runs a PostgreSQL server for this project when I run devenv up
 services.postgres.enable = true;
 ```
 
@@ -519,15 +542,18 @@ Six days earlier, I had split my config into modules. Each feature, like niri, m
 
 ```nix
 modules = with self.nixosModules; [
+  # the base system, my shell, and the catppuccin theme everywhere
   base
   shell
   stylix
   catppuccin
 
+  # the desktop: niri, the noctalia bar, and my desktop apps
   niri
   noctalia
   desktop
 
+  # programming languages and AI coding agents
   dev
   agents
 ];
@@ -582,6 +608,7 @@ $ sudo nixos-rebuild switch --rollback
 My laptop's hostname is `nixos`, but my flake names its config `thinkpad`, so `nixos-rebuild` went looking for a config that doesn't exist. Naming it fixed that:
 
 ```sh
+# switch back to the generation before the last one
 $ sudo nixos-rebuild switch --flake .#thinkpad --rollback
 ```
 
