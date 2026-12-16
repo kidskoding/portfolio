@@ -1,6 +1,6 @@
 # Anirudh Konidala's Portfolio
 
-**[anirudh-konidala.vercel.app](https://anirudh-konidala.vercel.app)**
+**[anirudhkonidala.dev](https://www.anirudhkonidala.dev)**
 
 A personal portfolio that looks and works like Neovim under catppuccin macchiato. Pages open as buffers in a bufferline, the sidebar is a snacks.nvim-style Explorer, a fuzzy finder searches every page, post and project, and the home page opens on Neovim's `:intro` splash. Vim keys drive the site, and every key has a mouse equivalent, so it also works for people who have never opened Vim.
 

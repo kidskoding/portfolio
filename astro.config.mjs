@@ -31,7 +31,7 @@ const codeThemes = {
 };
 
 export default defineConfig({
-  site: 'https://anirudh-konidala.vercel.app',
+  site: 'https://www.anirudhkonidala.dev',
   redirects: { '/blog/vscode-to-neovim': '/blog/why-i-use-neovim-with-ai', '/license': '/credits' },
   integrations: [mdx(), solidJs()],
   markdown: {
