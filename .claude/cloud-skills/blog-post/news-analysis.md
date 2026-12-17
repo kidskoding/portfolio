@@ -36,8 +36,8 @@ Output the spec in this format (adapt section names to fit the topic):
 - What to explain and how
 
 ### 3. [Section Name] (Zoom Out)
-- The broader context
-- The framework or mental model to introduce
+- The broader context the reader doesn't already have (skip definitions of terms they use daily)
+- For a viral story: how it spread, with clip accounts, view counts, audience growth and sources (Skip What Readers Already Know in `style-guide.md`)
 
 ### 4–N. [Additional Sections]
 - Continue for every major section the post needs

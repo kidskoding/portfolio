@@ -132,22 +132,21 @@ Diagrams communicate an idea, never decorate. No giant diagrams. Readable in a f
 
 The user wants posts that are engaging to skim, not essays. A reader scrolling on a phone should be able to follow the post from the headings, the bold lines and the pull quotes alone.
 
-- **Headings generously.** Give every major idea its own `##`, and split a section that does two jobs into `###` subsections (the backstory and the turn, or "On the stream" and "At work"). A full post usually has 8–15 headings. Headings stay plain and descriptive (Tutorials and Guides below), never slogans.
+- **Read like a normal blog post, not a report.** A `##` per real turn in the story (usually 5–8), `###` only when a section truly has two halves, and no `---` rule between every section. Lists only for things that are a list (steps, takeaways); keep stories and examples in paragraphs. Figures, tables and diagrams only when they show something prose can't (Skip What Readers Already Know, tables rule). The user rejected a draft with a cast section, a stat table, ### under every heading and bold-labeled bullets as "shoved in everywhere". Headings stay plain and descriptive (Tutorials and Guides below), never slogans.
 - **Numbered lessons.** When a post teaches several takeaways, give each its own heading: `## Lesson 1: Great leaders design the win around someone else`, or `### 1. Give away the final hit` under a parent section. The heading states the lesson as a plain sentence.
 - **Pair the story with the meaning.** When a section has an event and a lesson, split it into `### On the [stream / job / project]` and `### At work` (or `### What it taught me`) so the reader sees both halves.
 - **Project posts lead with the actual results.** Show the real output (the result table, the measured numbers, the surprising rows) and the insight each one gives, taken from the repo's generated results file or tables, never estimated. The results are the payoff; the pipeline explains how they were reached.
-- **Stat tables for the numbers.** When a story has 3–5 numbers that matter (hours, attempts, deaths, users, latency), put them in a small table near the top instead of a sentence full of figures. Always give the table a header row; an empty one renders as a blank bordered row.
+- **Tables only when the reader compares rows.** A table earns its place when the numbers line up for comparison (before and after, option against option, the same metric across items). A grab-bag of unrelated stats (peak viewers, dollars spent, agent count, clip views) does not: the user rejects that as a "week in 60 seconds" table. Put those numbers in the prose where each one matters, with its label and source. When a table does fit, give it a header row; an empty one renders as a blank bordered row.
 - **Pull quotes.** Use 1–3 blockquotes (`>`) for the lines someone would screenshot, usually after the section that earns them. Not one under every heading.
 - **Show the real moment.** Embed the actual tweet, clip or screenshot (`<TweetEmbed>` on the portfolio) where the post describes it, as a visual rather than a citation.
-- **Introduce the cast early.** When the story depends on people or companies the reader may not know, a short `## Meet the team` section (one `###` each) comes before the events (Introduce People below).
+- **No cast section by default.** Introduce each person in a sentence or two where they first enter the story, inside the prose. The user rejected a `## Meet the cast` section on a news post as not the point; use one only in a career-reflection post where the people are the subject, or when the user asks.
 - **End on a takeaway list when it fits.** Reflection and career posts close with a short bulleted list where each bullet opens with a bold commitment ("**Set other people up to win:** …", colon, never a period), then the closing reflection and the echo of the hook.
 
 Example skeleton (from "What a 73-Hour Minecraft Stream Taught Me About Great Teams"):
 
 ```text
 three-line hook → why it matters to me
-## Meet the team            ### Jynxzi  ### StableRonaldo (Ron)  ### LosPollos (Los)
-## The run in 60 seconds    stat table + embedded tweet
+## The run in 60 seconds    the key numbers in prose + embedded tweet
 ## Lesson 1: ...            ### On the stream  ### At work  > pull quote
 ## Lesson 2–4: ...
 ## What I'm taking into my career   bold-led bullets
@@ -199,6 +198,8 @@ The user's voice is connected and conversational. Sentences flow into each other
 Rules:
 - Merge a run of two or more fragments into one sentence with a connector, a colon, or a list.
 - Contrast belongs in one sentence ("isn't X, but rather Y"), not split across two.
+- Flow runs between sentences and paragraphs too: open each paragraph from where the last one left off ("Once he had the hang of it, he kept adding more", "More agents meant bigger bills"), so the post reads as one story and never as a list of facts.
+- Don't stack quote fragments. A sentence built from three short quotes reads like a clip log ("He asked for "X", told it to "Y", and asked "Z?""). Tell the moment in plain words and keep one or two quotes per paragraph, the lines worth hearing in the person's own voice; paraphrase the rest and link the source.
 - Staccato is allowed only as a deliberate beat: the opening hook (three short lines that set up a question) and the closing lines. Everywhere else, flow.
 - Keep the user's own phrasing when smoothing; connect around it rather than rewriting it.
 
@@ -216,6 +217,38 @@ Flowing is not the same as long. A sentence that hangs everything off an abstrac
 - **No meta lead-ins.** "You do not need a data pipeline to use these results:" makes the reader wonder why they would. Lead into a list with what it gives them: "Here is what the results mean the next time you buy candy for trick-or-treaters:".
 - Read the sentence aloud. If you would not say it that way to a friend, rewrite it.
 
+## Be Specific
+
+The user wants every claim pinned to the exact thing. A vague stand-in reads as filler and makes the reader wonder what the author is hiding or doesn't know. Name it from the research instead:
+
+| Vague (don't) | Specific (do) |
+|---|---|
+| OpenAI's newest model | OpenAI's GPT-6.3 Astra, in Codex |
+| Anthropic's Claude | Claude Code, running Claude Opus 5.5 and Claude Fable 5.2 |
+| thousands of dollars in tokens | $8,215.37 of extra Claude usage in four days |
+| tens of thousands of viewers | a stream that peaked at 81,540 viewers |
+| a few outlets said | an Instagram recap of the stream said |
+| a fan account / some clip accounts | @alexmichael, an account that posts xQc clips |
+| a popular Reddit thread | an r/LivestreamFail thread with 1,284 upvotes |
+| a batch of prototypes | nine prototypes in a single stream |
+
+- **Models and tools get their full name and version** (product + model + version), every time a post first mentions them.
+- **People, accounts, outlets and threads get named**, with the one detail that shows their weight (upvotes, views, subscribers, role).
+- **Amounts get the number from the source**, labeled (Plain Grammar), not "thousands", "many", "a lot" or "huge".
+- **If the research doesn't have the specific, go get it** before drafting; if it can't be found, say plainly what is unknown instead of hiding it behind a vague phrase.
+- Check the whole draft for these words before the Formatting Pass: newest, latest, some, several, a few, many, a lot, thousands, tens of thousands, popular, an outlet, a fan, a batch.
+
+## Skip What Readers Already Know
+
+Don't define terms the post's readers already use. A post about a viral AI moment doesn't explain what vibe coding, an AI agent or ChatGPT is, and doesn't recap who coined the term; the user cut a whole "What vibe coding is" section (Karpathy quote, definition, earlier examples) as filler. Introduce people (Introduce People), but spend the words on what is new: the specifics of this story.
+
+For a viral or news story, that means the grit of how it spread, with numbers:
+
+- **Where it spread:** the clip accounts and posts by name, each with its view count; the person's own posts and their views.
+- **What it did to the audience:** viewer or follower growth with dates and the data source (before vs. after, peak vs. average, each platform).
+- **Why people kept watching:** the raw parts on camera (money spent, failures, yelling, chat reactions), quoted.
+- **How it leaked into the wider internet:** catchphrases others adopted, things people built from it (a repo, a meme, a product), and reactions from known figures, introduced.
+
 ## Paragraph Breaks
 
 Flowing sentences still need white space. Break a paragraph when it changes jobs, not only when it gets long:
@@ -230,6 +263,7 @@ Flowing sentences still need white space. Break a paragraph when it changes jobs
 
 Run this on every finished post, whatever its mode, before the humanizer pass:
 
+- **Specifics:** no vague stand-ins left (Be Specific): models with version, accounts and outlets named, amounts as numbers.
 - **Paragraphs:** none over about 75 words or 4 sentences; split at the turn (Paragraph Breaks).
 - **Bold:** every `##`, `###`, and section intro has 1–3 bold key lines; reading only the bold tells the argument; bold followed by more text ends with a colon, otherwise the bold line gets its own paragraph (Bold).
 - **Language names:** **Python**, **Lua**, **JSON** bold in prose, never in backticks.
@@ -245,6 +279,7 @@ A quick way to find gaps: list each section's bold lines longer than about 20 ch
 Tutorial-style posts (a tool switch, a setup walkthrough, "from X to Y") should read like regular English prose, not a video script or a reference card. Being inspired by fast technical creators (Vimjoyer, No Boilerplate) means leading with demos and keeping density high; it does not mean adopting a punchy delivery.
 
 - **Headings are plain and descriptive** ("How Neovim understands your code"), not slogans or two-sentence claims ("Your editor doesn't understand Python. A server does.").
+- **Headings name the specific thing the section covers,** so a skimmer knows what is in it without reading: people, events, tools ("What Lauren and Thariq taught him", "The Roblox stream that started it"). Vague headings that only make sense after reading the section fail ("Why both make sense", "How it spread", "What they taught him").
 - **No tagline blockquote under every heading.** The first paragraph does that job.
 - **No repeated label scaffolds** like *Ships with:* / *Also worth a look:* / *Verdict:* in every section. Write comparisons as connected paragraphs: what ships, what the alternatives are, and which to pick and why.
 - **Introduce notation gradually.** Never open with a block of keybindings, commands, or syntax the reader can't read yet. Describe the outcome in prose first ("you rename a function across every file without touching the mouse"), then teach each key or command at the point where it's used, with its meaning. Don't use a key in an example before the section that explains it.
@@ -399,9 +434,24 @@ Example pair:
 - "The interesting engineering happens at the boundaries between systems."
 - "You haven't necessarily learned a technology just because you've used it before."
 
+## Dates
+
+Write month names in full in post prose: "December 11", never "Dec. 11" or "Dec 11". This holds in every paragraph, including stats lines; the reference list can keep whatever format each source uses.
+
 ## Introduce People
 
-Assume the reader doesn't know who anyone is. On first mention of a person, creator, team or company the post depends on, give one to three sentences: who they are, what they're known for, and why that matters to the story (Jynxzi: "became one of the biggest streamers on Twitch playing Rainbow Six Siege on an Xbox controller"). When several people carry the story, give them their own short section (`## Meet the team`, one `###` each) before the events.
+Assume the reader doesn't know who anyone is. On first mention of a person, creator, team or company the post depends on, give one to three sentences: who they are, what they're known for, and why that matters to the story (Jynxzi: "became one of the biggest streamers on Twitch playing Rainbow Six Siege on an Xbox controller"). Do this inline where each person first appears, not in a separate section (No cast section by default, above).
+
+Verify every introduction against a dated source before writing it, and search again before publishing: titles in AI and tech change within months, and a role remembered from earlier research goes stale. In the xQc post, Tibo Sottiaux was written up as "the lead of Codex" when he had become OpenAI's head of product, and Thariq Shihipar's move from Anthropic to OpenAI had happened weeks earlier. Give the current role first, then the past role that explains why the person matters here ("spent more than a year building Claude Code at Anthropic before joining OpenAI"), plus one credential tied to the story (a game-creation startup for a post about making games). Never write "widely described as": find the title and name it.
+
+Publications and data sources count too: the first time the post cites an outlet a general reader may not know, add a few words on what it is ("the tech news site Gizmodo", "Net Influencer, a news site about the creator business", "the stream analytics company Streams Charts"). Household names like The New York Times need nothing.
+
+Weave each introduction into the sentence that moves the story, so the reader learns who someone is without the story stopping. Put the role in a short clause right after the name, then let the same sentence carry on with what the person did:
+
+- "**ThePrimeagen**, a former Netflix engineer and one of the best-known programming streamers, told xQc, "Don't listen to anybody and just keep rage prompting.""
+- "OpenAI came in through **Thibault "Tibo" Sottiaux**, the company's head of product, who runs ChatGPT, Codex and the API and used to lead Codex."
+
+When the background takes more than a clause, give it one follow-on sentence that explains why this person matters to the story, then return to the action: "Thariq spent more than a year building Claude Code at Anthropic before joining OpenAI in late November, so he knows both of the tools xQc had been yelling at." Never open with a standalone bio ("Thariq Shihipar is an engineer who…"), never stage it ("She knows agents well:"), and never repeat the company name inside the role ("OpenAI came in through …, OpenAI's head of product"); write "the company's".
 
 Keep introductions LinkedIn-safe and relevant: skip bans, gambling, lawsuits or drama unless the post is about them, and don't pad with follower counts that aren't part of the point.
 

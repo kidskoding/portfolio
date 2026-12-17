@@ -25,7 +25,7 @@ Hook (staccato, 2–3 lines from the event)
   ↓
 Why it matters to the user's career (one or two sentences; their role, from portfolio data)
   ↓
-## Meet the [people]       one ### per person: who they are, what they're known for, in 2–3 sentences
+## Meet the [people]       only when the people are the subject; otherwise introduce them inline
   ↓
 ## The [event] in 60 seconds   the facts, a scoreboard table, one embed
   ↓
