@@ -32,8 +32,7 @@ result
 # local design docs (specs/plans stay on disk only)
 docs/
 
-# direnv
-.direnv/
+# env files
 .env*
 
 # Playwright MCP snapshots and screenshots

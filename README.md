@@ -40,8 +40,6 @@ bun run check      # type check
 bun run format     # prettier
 ```
 
-With Nix, `nix develop` opens a shell with Bun, and `nix run` installs dependencies and starts the dev server.
-
 ## Adding content
 
 | What           | Where                                                    |

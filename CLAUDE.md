@@ -10,10 +10,6 @@ bun run build     # production build to ./dist/
 bun run preview   # preview production build
 bun run check     # astro check (type check; needs TypeScript 6.x, TS 7 lacks the API)
 bun run format    # prettier --write . (format:check in CI)
-
-nix develop       # dev shell with bun (flake.nix); .envrc (`use flake`) loads it via direnv
-nix run           # bun install --frozen-lockfile + bun run dev; also .#build, .#preview
-nix fmt           # alejandra on the Nix files
 ```
 
 ## Project Structure
@@ -81,8 +77,7 @@ src/
 patches/              # bun patchedDependencies; beautiful-mermaid measures labels as monospace (0.6em/char, JetBrains Mono's advance width) so label text fits its boxes, and takes edgeNodeSpacing/alignment options. Edit with `bun patch beautiful-mermaid` then `bun patch --commit`, and drop the `.bun-tag-*` hunk it adds
 LICENSE               # MIT, for the code (kept verbatim so GitHub detects it)
 LICENSE-CONTENT       # CC BY 4.0 legal code, for blog posts and project write-ups (verbatim, same reason)
-flake.nix             # Nix dev shell + `nix run` apps wrapping bun scripts
-.github/workflows/ci.yml # GitHub Actions: format, alejandra, astro check, build. Vercel Git integration deploys (master to production, PRs to previews)
+.github/workflows/ci.yml # GitHub Actions: format, astro check, build. Vercel Git integration deploys (master to production, PRs to previews)
 .github/dependabot.yml # weekly grouped PR bumping GitHub Actions versions (actions only, not npm)
 vendor/gruvbox/       # ellisonleao/gruvbox.nvim git subtree from the old gruvbox theme (not built, no longer the palette source)
 ```
@@ -124,7 +119,7 @@ The whole site uses JetBrains Mono 2.304, self-hosted in `public/fonts/` as vari
 Don't write comments in code: TypeScript, TSX, `.mjs`, CSS, and Astro files, including template comments (`<!-- -->`, `{/* */}`) and `astro.config.mjs`. Name things so the code reads on its own, and put the reasoning behind a non-obvious choice in the commit message or in this file. The only exceptions are directives the tooling reads, such as `// @ts-check` in `astro.config.mjs`. When a parameter needs a type in a checked `.mjs` file, give it a default value rather than a JSDoc comment.
 
 ### Formatting and CI
-Prettier (`.prettierrc.json`, with `prettier-plugin-astro`): 2-space indent, single quotes, 120 columns. `src/content/` and Markdown files are ignored so prose stays as written. Nix files use alejandra. CI on GitHub Actions (`.github/workflows/ci.yml`) fails on unformatted code, `astro check` errors or a broken build; run `bun run format` and `bun run check` before pushing.
+Prettier (`.prettierrc.json`, with `prettier-plugin-astro`): 2-space indent, single quotes, 120 columns. `src/content/` and Markdown files are ignored so prose stays as written. CI on GitHub Actions (`.github/workflows/ci.yml`) fails on unformatted code, `astro check` errors or a broken build; run `bun run format` and `bun run check` before pushing.
 
 ### Versioning
 `version` in `package.json` is the site's version; `NvimIntro.astro` imports it for the home splash, and each release gets an annotated `vX.Y.Z` tag. History: v1 was the February 2026 launch, v2 the Neovim shell redesign (2026-04-25). Before any push to `master`, look at the commits it carries (`git log origin/master..HEAD`) and bump once, at the highest level any of them earns: major for a full redesign or a new shell, minor for a `feat` (a new page, feature or ex command), patch for a site `fix`, `style` or `perf`. Blog posts, project write-ups, `docs`, `chore`, `ci`, and `fix` commits that only edit post content get no bump. A minor bump resets patch to 0, a major resets both. Release steps: edit `package.json`, commit `chore: release vX.Y.Z`, `git tag -a vX.Y.Z -m vX.Y.Z`, then `git push origin master vX.Y.Z`. Never retag or move a tag that is already pushed.
