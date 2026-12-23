@@ -1,7 +1,7 @@
 ---
 import { version } from '../../package.json';
 
-const repo = 'https://github.com/kidskoding/portfolio';
+const github = 'https://github.com/kidskoding';
 const linkedin = 'https://www.linkedin.com/in/anirudh-konidala';
 
 type Cell = { ch: string; pink: boolean };
@@ -10,9 +10,10 @@ const logo = [cells('│ ╲ ││', 1), cells('││╲╲││', 2), cells(
 
 const groups = [
   [
-    { cmd: 'e index.astro', desc: 'for the tl;dr' },
+    { cmd: 'e resume.astro', desc: 'for my resume' },
+    { cmd: 'e projects.astro', desc: "for what I've built" },
     { cmd: 'e about.astro', desc: 'to meet me' },
-    { cmd: 'e experience.astro', desc: 'for my resume' },
+    { cmd: 'e index.astro', desc: 'for my timeline' },
     { cmd: 'Telescope', desc: 'to find anything' },
     { cmd: 'help', desc: 'for keys' },
   ],
@@ -50,16 +51,18 @@ const pad = (cmd: string) => ' '.repeat(cmdWidth - `:${cmd}<Enter>`.length);
     </div>
     <p class="line text-nvim-green">ANIRUDH KONIDALA v{version}</p>
     <div class="sep" aria-hidden="true"></div>
-    <p class="line">This is the portfolio of Anirudh Konidala,</p>
+    <p class="line">SDE intern @ Brunswick</p>
+    <p class="line">president of Agentic AI @ UIUC</p>
+    <p class="line">CS + Education @ UIUC, class of 2027</p>
     <p class="line">
-      which is open source and freely distributable on{' '}
-      <a class="text-nvim-blue hover:text-nvim-aqua" href={repo} target="_blank" rel="noopener noreferrer">
+      <a class="text-nvim-blue hover:text-nvim-aqua" href={github} target="_blank" rel="noopener noreferrer">
         GitHub
       </a>
+      <span class="text-nvim-fg3">{' · '}</span>
+      <a class="text-nvim-blue hover:text-nvim-aqua" href={linkedin} target="_blank" rel="noopener noreferrer">
+        LinkedIn
+      </a>
     </p>
-    <a class="line text-nvim-blue hover:text-nvim-aqua" href={linkedin} target="_blank" rel="noopener noreferrer">
-      {linkedin.replace('https://www.', '')}
-    </a>
     {groups.map((rows) => (
       <>
         <div class="sep" aria-hidden="true" />
