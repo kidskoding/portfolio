@@ -1,6 +1,6 @@
 import { createSignal, For, onCleanup, onMount, type JSX } from 'solid-js';
 import { devicons } from '../../data/devicons';
-import type { Tab } from '../../lib/nvim-actions';
+import { currentPath, keepScroll, type Tab } from '../../lib/nvim-actions';
 import { drawerOpen, isDrawer, openDrawer } from '../../lib/nvim-store';
 
 interface Props {
@@ -25,6 +25,7 @@ function useFolder(key: string, initial: boolean) {
 }
 
 export default function Explorer(props: Props) {
+  let tree: HTMLElement | undefined;
   const [blogOpen, toggleBlog] = useFolder('blog-posts', true);
   const [projectsOpen, toggleProjects] = useFolder('projects', false);
 
@@ -34,6 +35,7 @@ export default function Explorer(props: Props) {
     };
     document.addEventListener('keydown', onKeyDown);
     onCleanup(() => document.removeEventListener('keydown', onKeyDown));
+    if (tree) onCleanup(keepScroll(tree));
   });
 
   const closeDrawerOnPick = () => {
@@ -44,7 +46,7 @@ export default function Explorer(props: Props) {
     <a
       href={path}
       class={`tree-file tree-indent-${indent}`}
-      classList={{ 'tree-active': props.currentPath === path }}
+      classList={{ 'tree-active': (currentPath() || props.currentPath) === path }}
       onClick={closeDrawerOnPick}
     >
       <span class={`tree-icon icon-${icon}`}>{devicons[icon]}</span>
@@ -76,7 +78,7 @@ export default function Explorer(props: Props) {
         data-tree-drawer-close
         onClick={() => openDrawer(false)}
       />
-      <nav class="nvimtree" id="nvimtree" aria-label="File explorer">
+      <nav class="nvimtree" id="nvimtree" aria-label="File explorer" ref={tree}>
         <div class="nvimtree-body">
           <div class="tree-folder">
             <span class="tree-caret" aria-hidden="true">

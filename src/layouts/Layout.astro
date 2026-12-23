@@ -58,7 +58,10 @@ const projects = (await getCollection('projects', ({ data }) => import.meta.env.
     <meta name="twitter:title" content={title} />
     {description && <meta name="twitter:description" content={description} />}
     {imageUrl && <meta name="twitter:image" content={imageUrl} />}
-    <ClientRouter />
+    <script is:inline>
+      document.startViewTransition = undefined;
+    </script>
+    <ClientRouter fallback="swap" />
     <script is:inline>
       (() => {
         if (window.__colorscheme) return;
@@ -96,7 +99,6 @@ const projects = (await getCollection('projects', ({ data }) => import.meta.env.
             (el as HTMLElement).style.opacity = '1';
             (el as HTMLElement).style.transform = 'none';
           });
-          delete document.documentElement.dataset.entering;
           return;
         }
 
@@ -122,15 +124,13 @@ const projects = (await getCollection('projects', ({ data }) => import.meta.env.
             },
           );
         });
-        delete document.documentElement.dataset.entering;
       }
 
       document.addEventListener('astro:before-swap', (e) => {
-        e.newDocument.documentElement.dataset.entering = 'true';
+        e.newDocument.documentElement.dataset.visited = 'true';
       });
 
       initAnimations();
-      document.addEventListener('astro:page-load', initAnimations);
     </script>
   </body>
 </html>

@@ -1,7 +1,16 @@
 import { createSignal, For, onCleanup, onMount, Show } from 'solid-js';
 import { devicons } from '../../data/devicons';
-import { closeBuffer, setCurrentPath, setTabs, visiblePaths, type Tab } from '../../lib/nvim-actions';
-import { introOn, readOpened, setOpened } from '../../lib/nvim-store';
+import {
+  closeBuffer,
+  currentPath,
+  keepScroll,
+  prefetchClose,
+  setTabs,
+  syncBuffers,
+  visiblePaths,
+  type Tab,
+} from '../../lib/nvim-actions';
+import { RELAUNCH_KEY } from '../../lib/nvim-store';
 
 interface Props {
   tabs: Tab[];
@@ -16,21 +25,29 @@ export default function Bufferline(props: Props) {
 
   onMount(() => {
     setTabs(props.tabs);
-    setCurrentPath(props.currentPath);
-    let list = readOpened();
-    if (props.currentPath === '/' && introOn()) {
-      list = list.filter((path) => path !== '/');
-    } else if (byPath.has(props.currentPath) && !list.includes(props.currentPath)) {
-      list = [...list, props.currentPath];
-    }
-    setOpened(list);
+    syncBuffers();
     setReady(true);
-    queueMicrotask(() =>
-      bar?.querySelector('.nvim-buffer.active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }),
-    );
-
     if (!bar) return;
     const el = bar;
+    const revealActive = () =>
+      el.querySelector('.nvim-buffer.active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    queueMicrotask(revealActive);
+
+    onCleanup(keepScroll(el));
+    const onSwap = () => {
+      if (!sessionStorage.getItem(RELAUNCH_KEY)) syncBuffers();
+      revealActive();
+    };
+    const onLoad = () => {
+      syncBuffers();
+      revealActive();
+    };
+    document.addEventListener('astro:after-swap', onSwap);
+    document.addEventListener('astro:page-load', onLoad);
+    onCleanup(() => {
+      document.removeEventListener('astro:after-swap', onSwap);
+      document.removeEventListener('astro:page-load', onLoad);
+    });
     const onWheel = (e: WheelEvent) => {
       if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
       if (el.scrollWidth <= el.clientWidth) return;
@@ -49,7 +66,7 @@ export default function Bufferline(props: Props) {
           return (
             <div
               class="nvim-buffer"
-              classList={{ active: tab.path === props.currentPath }}
+              classList={{ active: tab.path === (currentPath() || props.currentPath) }}
               data-path={tab.path}
               data-file={tab.dir ? `${tab.dir}/${tab.file}` : undefined}
             >
@@ -73,6 +90,7 @@ export default function Bufferline(props: Props) {
                 class="buf-close"
                 data-buf-close
                 aria-label={`Close ${tab.file}`}
+                onPointerEnter={() => prefetchClose(tab.path)}
                 onClick={(e) => {
                   e.preventDefault();
                   closeBuffer(tab.path);

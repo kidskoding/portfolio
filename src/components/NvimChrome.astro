@@ -91,6 +91,8 @@ const inSrc = activeIcon !== 'json' && activeIcon !== 'checkhealth';
   <div class="nvim-main">
     <Explorer
       client:load
+      transition:persist
+      transition:persist-props
       files={treeFiles}
       blogIndex={blogIndex}
       posts={posts.map((post) => post.id)}
@@ -99,7 +101,7 @@ const inSrc = activeIcon !== 'json' && activeIcon !== 'checkhealth';
     />
 
     <div class="nvim-editor-wrap">
-      <Bufferline client:load tabs={tabs} currentPath={currentPath} />
+      <Bufferline client:load transition:persist transition:persist-props tabs={tabs} currentPath={currentPath} />
 
       <div class="nvim-winbar">
         <span class="winbar-root">portfolio</span>

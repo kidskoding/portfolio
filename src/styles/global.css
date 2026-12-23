@@ -332,8 +332,9 @@ body::before {
   transform: translateY(8px);
 }
 
-html[data-entering] [data-animate] {
-  opacity: 0;
+html[data-visited] [data-animate] {
+  opacity: 1;
+  transform: none;
 }
 
 [data-animate].is-visible {

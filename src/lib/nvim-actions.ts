@@ -1,5 +1,6 @@
 import { navigate } from 'astro:transitions/client';
-import { createSignal } from 'solid-js';
+import { prefetch } from 'astro/virtual-modules/prefetch.js';
+import { batch, createSignal } from 'solid-js';
 import {
   cmd,
   drawerOpen,
@@ -89,7 +90,35 @@ export function visiblePaths() {
   const known = new Set(tabs().map((t) => t.path));
   const list = opened().filter((p) => known.has(p));
   const current = currentPath();
-  return list.includes(current) || !known.has(current) ? list : [current, ...list];
+  return list.includes(current) || !known.has(current) ? list : [...list, current];
+}
+
+export function syncBuffers() {
+  const path = location.pathname.replace(/\/$/, '') || '/';
+  const list = readOpened();
+  const onIntro = path === '/' && introOn();
+  batch(() => {
+    setCurrentPath(path);
+    if (onIntro) setOpened(list.filter((p) => p !== '/'));
+    else if (tabs().some((t) => t.path === path) && !list.includes(path)) setOpened([...list, path]);
+    else setOpened(list);
+  });
+}
+
+export function keepScroll(el: HTMLElement) {
+  let left = 0;
+  let top = 0;
+  const save = () => {
+    left = el.scrollLeft;
+    top = el.scrollTop;
+  };
+  const restore = () => el.scrollTo({ left, top, behavior: 'instant' });
+  document.addEventListener('astro:before-swap', save);
+  document.addEventListener('astro:after-swap', restore);
+  return () => {
+    document.removeEventListener('astro:before-swap', save);
+    document.removeEventListener('astro:after-swap', restore);
+  };
 }
 
 export function switchBuffer(dir: 1 | -1) {
@@ -99,20 +128,24 @@ export function switchBuffer(dir: 1 | -1) {
   navigate(list[(i + dir + list.length) % list.length]);
 }
 
+function neighborOf(path: string) {
+  const list = visiblePaths();
+  const i = list.indexOf(path);
+  return list[i + 1] ?? list[i - 1];
+}
+
+export function prefetchClose(path: string) {
+  if (path === currentPath()) prefetch(neighborOf(path) ?? '/');
+}
+
 export function closeBuffer(path = currentPath()) {
   if (!path || (path === '/' && introOn())) return;
-  const list = visiblePaths();
-  const idx = list.indexOf(path);
-  const neighbor = list[idx + 1] ?? list[idx - 1];
+  const neighbor = neighborOf(path);
   const rest = readOpened().filter((p) => p !== path);
-  if (!neighbor) {
-    sessionStorage.setItem(OPENED_KEY, JSON.stringify(rest));
-    sessionStorage.setItem(RELAUNCH_KEY, 'true');
-    navigate('/');
-    return;
-  }
-  setOpened(rest);
-  if (path === currentPath()) navigate(neighbor);
+  if (neighbor && path !== currentPath()) return setOpened(rest);
+  sessionStorage.setItem(OPENED_KEY, JSON.stringify(rest));
+  if (!neighbor) sessionStorage.setItem(RELAUNCH_KEY, 'true');
+  navigate(neighbor ?? '/');
 }
 
 export function focusTree() {
