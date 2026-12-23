@@ -1,39 +1,38 @@
 ---
 import { experiences } from '../data/experience';
-
-const visibleExperiences = experiences.filter((exp) => !exp.hidden);
 import { educations } from '../data/education';
 import ExperienceCard from './ExperienceCard.astro';
 import EducationCard from './EducationCard.astro';
+
+const visibleExperiences = experiences.filter((exp) => !exp.hidden);
 ---
 
 <section class="relative">
   <div class="mb-12" data-animate>
-    <p class="text-xs font-semibold uppercase tracking-[0.2em] text-nvim-green mb-3">Career & Education</p>
-    <h2 class="text-4xl md:text-5xl font-bold tracking-tight gradient-text">Resume</h2>
-    <p class="text-text-muted mt-3 text-base">my education and work experience</p>
+    <h1 class="text-4xl md:text-5xl font-bold tracking-tight gradient-text">Resume</h1>
+    <p class="text-text-muted mt-3 text-base">work experience and education</p>
   </div>
 
   <div class="mb-4" data-animate>
-    <p class="text-xs font-semibold uppercase tracking-[0.2em] text-nvim-green/70 mb-6 pl-10 md:pl-12">Education</p>
+    <h2 class="text-xl font-semibold text-nvim-green mb-6 pl-10 md:pl-12">Experience</h2>
   </div>
   <div class="relative mb-16">
     <div class="absolute left-1.5 top-0 bottom-0 w-px bg-linear-to-b from-accent/50 via-timeline-line to-transparent" />
     <div class="space-y-6">
-      {educations.map((edu, index) => (
-        <EducationCard education={edu} isFirst={index === 0} />
+      {visibleExperiences.map((exp, index) => (
+        <ExperienceCard experience={exp} isFirst={index === 0} />
       ))}
     </div>
   </div>
 
   <div class="mb-4" data-animate>
-    <p class="text-xs font-semibold uppercase tracking-[0.2em] text-nvim-green/70 mb-6 pl-10 md:pl-12">Experience</p>
+    <h2 class="text-xl font-semibold text-nvim-green mb-6 pl-10 md:pl-12">Education</h2>
   </div>
   <div class="relative">
     <div class="absolute left-1.5 top-0 bottom-0 w-px bg-linear-to-b from-accent/50 via-timeline-line to-transparent" />
     <div class="space-y-6">
-      {visibleExperiences.map((exp, index) => (
-        <ExperienceCard experience={exp} isFirst={index === 0} />
+      {educations.map((edu, index) => (
+        <EducationCard education={edu} isFirst={index === 0} />
       ))}
     </div>
   </div>

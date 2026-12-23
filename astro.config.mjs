@@ -32,7 +32,11 @@ const codeThemes = {
 
 export default defineConfig({
   site: 'https://www.anirudhkonidala.dev',
-  redirects: { '/blog/vscode-to-neovim': '/blog/why-i-use-neovim-with-ai', '/license': '/credits' },
+  redirects: {
+    '/blog/vscode-to-neovim': '/blog/why-i-use-neovim-with-ai',
+    '/license': '/credits',
+    '/experience': '/resume',
+  },
   integrations: [mdx(), solidJs()],
   markdown: {
     processor: satteri({ mdastPlugins: [mermaidPlugin] }),
