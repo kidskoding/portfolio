@@ -22,7 +22,7 @@ const captionLinkAt = coverCaption && coverCaptionLink ? coverCaption.indexOf(co
   image={post.data.coverImage}
   publishedTime={post.data.pubDate}
 >
-  <article class="border border-border-subtle bg-bg-card overflow-hidden" data-animate>
+  <article class="-mx-3.5 border-y border-border-subtle sm:mx-0 sm:border-x bg-bg-card overflow-hidden" data-animate>
     {post.data.coverImage && (
       <figure>
         <div class="w-full aspect-[1000/420] overflow-hidden bg-bg-secondary">
@@ -34,7 +34,7 @@ const captionLinkAt = coverCaption && coverCaptionLink ? coverCaption.indexOf(co
           />
         </div>
         {coverCaption && (
-          <figcaption class="px-8 pt-3 text-sm text-nvim-gray">
+          <figcaption class="px-3.5 sm:px-8 pt-3 text-sm text-nvim-gray">
             {coverCaptionLink && captionLinkAt >= 0 ? (
               <>
                 {coverCaption.slice(0, captionLinkAt)}
@@ -50,7 +50,7 @@ const captionLinkAt = coverCaption && coverCaptionLink ? coverCaption.indexOf(co
         )}
       </figure>
     )}
-    <div class="p-8">
+    <div class="px-3.5 py-8 sm:px-8">
       <header class="mb-8">
         <h1 class="text-3xl font-bold text-nvim-green tracking-tight">
           {titleLink && linkAt >= 0 ? (
