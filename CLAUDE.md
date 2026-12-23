@@ -80,7 +80,6 @@ LICENSE               # MIT, for the code (kept verbatim so GitHub detects it)
 LICENSE-CONTENT       # CC BY 4.0 legal code, for blog posts and project write-ups (verbatim, same reason)
 .github/workflows/ci.yml # GitHub Actions: format, astro check, build. Vercel Git integration deploys (master to production, PRs to previews)
 .github/dependabot.yml # weekly grouped PR bumping GitHub Actions versions (actions only, not npm)
-vendor/gruvbox/       # ellisonleao/gruvbox.nvim git subtree from the old gruvbox theme (not built, no longer the palette source)
 ```
 
 ## Key Conventions
