@@ -19,7 +19,13 @@ import { milestones, commitTypeColor } from '../data/milestones';
             <span class="commit-type" style={`color: ${commitTypeColor[m.type] ?? 'var(--color-nvim-fg3)'}`}>
               {m.type}:
             </span>
-            <span class="commit-msg">{m.msg}</span>
+            {m.href ? (
+              <a class="commit-msg commit-link" href={m.href}>
+                {m.msg}
+              </a>
+            ) : (
+              <span class="commit-msg">{m.msg}</span>
+            )}
             {m.tag && <span class="commit-tag">{m.tag}</span>}
           </div>
           <div class="commit-date">{m.date}</div>
@@ -98,6 +104,16 @@ import { milestones, commitTypeColor } from '../data/milestones';
   .commit-msg {
     font-size: var(--text-sm);
     color: var(--color-nvim-fg);
+  }
+  .commit-link {
+    text-decoration: underline;
+    text-decoration-color: var(--color-nvim-bg3);
+    text-underline-offset: 4px;
+    transition: color 150ms;
+  }
+  .commit-link:hover {
+    color: var(--color-nvim-aqua);
+    text-decoration-color: currentColor;
   }
   .commit-tag {
     font-family: var(--font-mono);

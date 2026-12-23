@@ -3,7 +3,16 @@ import Layout from '../layouts/Layout.astro';
 import GitLog from '../components/GitLog.astro';
 import NvimIntro from '../components/NvimIntro.astro';
 import IntroGate from '../components/islands/IntroGate';
+import ProjectCard from '../components/ProjectCard.astro';
+import { featuredProjects } from '../data/project-sort';
 import anirudhProfileImg from '../assets/anirudh.jpeg';
+import { getCollection } from 'astro:content';
+
+const visible = ({ data }: { data: { draft?: boolean } }) => import.meta.env.DEV || !data.draft;
+const featured = featuredProjects(await getCollection('projects', visible), 2);
+const [latestPost] = (await getCollection('blog', visible)).sort(
+  (a, b) => Number(b.data.pinned) - Number(a.data.pinned) || b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
 ---
 
 <Layout title="Anirudh Konidala" description="Anirudh Konidala, software engineer building AI agents.">
@@ -33,15 +42,61 @@ import anirudhProfileImg from '../assets/anirudh.jpeg';
           class="w-28 h-28 rounded-none object-cover ring-2 ring-accent/20 shrink-0"
         />
         <div class="text-center sm:text-left">
-          <h1 class="text-2xl font-bold text-text-primary tracking-tight font-mono">Anirudh Konidala</h1>
-          <p class="text-text-secondary mt-2 font-mono text-sm">building ai agents</p>
-          <p class="text-text-secondary mt-1 font-mono text-xs">
-            cs + education - learning sciences and learning technology @ uiuc
+          <h1 class="text-4xl md:text-5xl font-bold tracking-tight gradient-text">Anirudh Konidala</h1>
+          <p class="text-text-primary mt-3">
+            <span class="block sm:inline">SDE intern @ Brunswick</span><span class="hidden sm:inline">{' · '}</span><span
+              class="block sm:inline">president of Agentic AI @ UIUC</span
+            >
+          </p>
+          <p class="text-text-secondary mt-1 text-sm">
+            <span class="block sm:inline">CS + Education @ UIUC, class of 2027</span><span class="hidden sm:inline">{' · '}</span><span class="block sm:inline">building AI agents</span>
           </p>
         </div>
       </div>
 
-      <div class="mt-6 border border-border-subtle bg-bg-card p-6" data-animate>
+      <section class="mt-10">
+        <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1" data-animate>
+          <h2 class="text-xl font-semibold text-nvim-green">Featured projects</h2>
+          <a class="whitespace-nowrap text-sm text-nvim-blue hover:text-nvim-aqua" href="/projects">:e projects.astro -&gt;</a>
+        </div>
+        <div class="mt-4 grid gap-4 sm:grid-cols-2">
+          {featured.map((project) => <ProjectCard project={project} />)}
+        </div>
+      </section>
+
+      {
+        latestPost && (
+          <section class="mt-10">
+            <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1" data-animate>
+              <h2 class="text-xl font-semibold text-nvim-green">{latestPost.data.pinned ? 'Pinned post' : 'Latest post'}</h2>
+              <a class="whitespace-nowrap text-sm text-nvim-blue hover:text-nvim-aqua" href="/blog">:e blog/index.mdx -&gt;</a>
+            </div>
+            <a
+              href={`/blog/${latestPost.id}`}
+              data-vim-item
+              class="mt-4 block border border-border-subtle bg-bg-card p-5 transition-colors hover:bg-bg-card-hover group"
+              data-animate
+            >
+              <h3 class="text-base font-semibold text-text-primary group-hover:text-nvim-green transition-colors">
+                {latestPost.data.title}
+              </h3>
+              {latestPost.data.description && (
+                <p class="mt-1 line-clamp-2 text-sm text-text-secondary">{latestPost.data.description}</p>
+              )}
+              <p class="mt-2 text-sm text-nvim-aqua">
+                {latestPost.data.pubDate.toLocaleDateString('en-US', {
+                  year: 'numeric',
+                  month: 'short',
+                  day: 'numeric',
+                  timeZone: 'UTC',
+                })}
+              </p>
+            </a>
+          </section>
+        )
+      }
+
+      <div class="mt-10 border border-border-subtle bg-bg-card p-6" data-animate>
         <GitLog />
       </div>
     </div>
