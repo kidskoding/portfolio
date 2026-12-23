@@ -44,7 +44,7 @@ const [latestPost] = (await getCollection('blog', visible)).sort(
         <div class="text-center sm:text-left">
           <h1 class="text-4xl md:text-5xl font-bold tracking-tight gradient-text">Anirudh Konidala</h1>
           <p class="text-text-primary mt-3">
-            <span class="block sm:inline">SDE intern @ Brunswick</span>
+            <span class="block sm:inline">SDE @ Brunswick</span>
             <span class="hidden sm:inline">{' · '}</span>
             <span class="block sm:inline">president of Agentic AI @ UIUC</span>
           </p>
@@ -82,24 +82,30 @@ const [latestPost] = (await getCollection('blog', visible)).sort(
           </div>
           <a
             href={`/blog/${latestPost.id}`}
-            data-vim-item
-            class="mt-4 block border border-border-subtle bg-bg-card p-5 transition-colors hover:bg-bg-card-hover group"
+            class="mt-4 flex items-center gap-4 sm:gap-5 border border-border-subtle bg-bg-card p-5 transition-colors hover:bg-bg-card-hover group"
             data-animate
           >
-            <h3 class="text-base font-semibold text-text-primary group-hover:text-nvim-green transition-colors">
-              {latestPost.data.title}
-            </h3>
-            {latestPost.data.description && (
-              <p class="mt-1 line-clamp-2 text-sm text-text-secondary">{latestPost.data.description}</p>
+            {latestPost.data.coverImage && (
+              <div class="shrink-0 w-24 sm:w-40 aspect-[16/10] overflow-hidden bg-bg-secondary">
+                <img src={latestPost.data.coverImage} alt="" class="w-full h-full object-cover" loading="lazy" />
+              </div>
             )}
-            <p class="mt-2 text-sm text-nvim-aqua">
-              {latestPost.data.pubDate.toLocaleDateString('en-US', {
-                year: 'numeric',
-                month: 'short',
-                day: 'numeric',
-                timeZone: 'UTC',
-              })}
-            </p>
+            <div class="min-w-0">
+              <h3 class="text-base font-semibold text-text-primary group-hover:text-nvim-green transition-colors">
+                {latestPost.data.title}
+              </h3>
+              {latestPost.data.description && (
+                <p class="mt-1 line-clamp-2 text-sm text-text-secondary">{latestPost.data.description}</p>
+              )}
+              <p class="mt-2 text-sm text-nvim-aqua">
+                {latestPost.data.pubDate.toLocaleDateString('en-US', {
+                  year: 'numeric',
+                  month: 'short',
+                  day: 'numeric',
+                  timeZone: 'UTC',
+                })}
+              </p>
+            </div>
           </a>
         </section>
       )}
