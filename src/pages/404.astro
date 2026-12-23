@@ -1,0 +1,38 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const ways = [
+  { href: '/', file: 'index.astro', desc: 'home' },
+  { href: '/resume', file: 'resume.astro', desc: 'my resume' },
+  { href: '/projects', file: 'projects.astro', desc: "what I've built" },
+  { href: '/blog', file: 'blog/index.mdx', desc: 'blog posts' },
+];
+---
+
+<Layout title="Not found">
+  <main class="max-w-4xl w-full mx-auto px-6 py-8" id="main-content">
+    <p class="text-sm text-nvim-red" data-animate>E211: File not found</p>
+    <h1 class="mt-3 text-4xl md:text-5xl font-bold tracking-tight gradient-text" data-animate>Page not found</h1>
+    <p class="text-text-muted mt-3 text-base" data-animate>This page doesn't exist, or it moved. Try one of these:</p>
+
+    <ul class="mt-8 space-y-1 text-sm sm:text-base" data-animate>
+      {
+        ways.map(({ href, file, desc }) => (
+          <li>
+            <a
+              href={href}
+              class="group inline-flex min-h-11 items-center gap-3 px-2 -mx-2 hover:bg-bg-card-hover transition-colors"
+            >
+              <span class="text-nvim-flamingo">:e {file}</span>
+              <span class="text-text-secondary group-hover:text-text-primary">{desc}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <p class="mt-8 text-sm text-text-muted [@media(hover:none)]:hidden" data-animate>
+      Or press <kbd class="text-nvim-yellow">ctrl+k</kbd> to search every page, post and project.
+    </p>
+  </main>
+</Layout>

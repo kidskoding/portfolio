@@ -208,6 +208,28 @@ html {
   background: var(--color-accent);
 }
 
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 1px solid var(--color-nvim-yellow);
+  outline-offset: -1px;
+}
+
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 1000;
+  padding: 8px 14px;
+  background: var(--color-nvim-yellow);
+  color: var(--color-nvim-bg-hard);
+  font-weight: 600;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus-visible {
+  transform: none;
+  outline-color: var(--color-nvim-fg);
+}
+
 ::selection {
   background: var(--color-accent-glow);
   color: var(--color-accent);

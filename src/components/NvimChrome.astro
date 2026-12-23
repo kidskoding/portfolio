@@ -53,6 +53,8 @@ if (blogSlug) {
   if (match) {
     activeFile = match.dir ? `${match.dir}/${match.file}` : match.file;
     activeIcon = match.icon;
+  } else {
+    activeFile = '404.astro';
   }
 }
 
