@@ -1,6 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { getCollection, getEntry, render } from 'astro:content';
+import { getCollection, render } from 'astro:content';
 import { languageColor } from '../../data/language-colors';
 import { byProjectOrderThenDate } from '../../data/project-sort';
 import BlogLayout from '../../layouts/BlogLayout.astro';
@@ -32,9 +32,7 @@ export async function getStaticPaths() {
 
 const { project, prev, next } = Astro.props;
 const { Content } = await render(project);
-const { title, description, repo, language, stack, event, placement, date, demo, post, result, team } = project.data;
-const postEntry = post && (await getEntry(post));
-const blogPost = postEntry && (import.meta.env.DEV || !postEntry.data.draft) ? postEntry : undefined;
+const { title, description, repo, language, stack, event, placement, date, demo, result, team } = project.data;
 const author = {
   name: 'Anirudh Konidala',
   linkedin: 'https://www.linkedin.com/in/anirudh-konidala',
@@ -120,14 +118,6 @@ const dateLabel = date.toLocaleDateString('en-US', { year: 'numeric', month: 'sh
               <dt>live</dt>
               <dd>
                 <a href={demo}>{demoLabel}</a>
-              </dd>
-            </>
-          )}
-          {blogPost && (
-            <>
-              <dt>blog</dt>
-              <dd>
-                <a href={`/blog/${blogPost.id}`}>{blogPost.data.title}</a>
               </dd>
             </>
           )}

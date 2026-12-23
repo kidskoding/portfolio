@@ -8,11 +8,12 @@ stack: ["Databricks", "dbt", "Spark", "Unity Catalog", "MLflow"]
 date: 2026-11-03
 order: 4
 result: "A peanut-free bowl of candy keeps 78% of the popularity"
-post: halloween-candy-food-allergies
 ---
 
 import charts from '../blog/halloween-candy-food-allergies/charts.json';
 import Chart from '../../components/charts/Chart.astro';
+
+I wrote more about this project in a post on my blog: [Which Popular Halloween Candies Can Kids With Food Allergies Eat?](/blog/halloween-candy-food-allergies)
 
 candyops is a data pipeline that works out which Halloween candy to buy when a kid on your street has a food allergy. It joins a candy popularity vote with a crowdsourced database of 356,001 packaged foods, and for each common allergy it builds a bowl of the 10 most popular candies whose labels don't list it.
 
@@ -29,7 +30,7 @@ candyops is a data pipeline that works out which Halloween candy to buy when a k
 
 In the vote, people picked between two candies at a time, and a candy's win rate is how often it got picked. The chart compares each bowl's average win rate with the bowl you'd buy if nobody had an allergy. Going peanut-free costs a lot because seven of the ten most popular candies are made with peanuts or peanut butter. Going gluten-free costs the least, and Reese's can stay.
 
-The allergen data comes from crowdsourced ingredient lists and can be out of date, so always read the label. I go through the results in [this post](/blog/halloween-candy-food-allergies).
+The allergen data comes from crowdsourced ingredient lists and can be out of date, so always read the label.
 
 ## One Databricks job runs every day to build the bowls
 

@@ -6,10 +6,11 @@ repo: https://github.com/kidskoding/nixos-config
 language: "Nix"
 stack: ["NixOS", "home-manager", "niri", "sops-nix", "disko"]
 date: 2026-02-04
-post: daily-driving-nixos
 ---
 
-This repo builds my entire laptop, from the disk layout to the desktop and editor, using Nix flakes and home-manager. On most systems you install things one at a time and slowly forget what you changed. On NixOS you write down what the machine should have, and it builds itself to match. If this laptop broke tomorrow, I could set up a new one from this repo. I wrote about what NixOS is like to use every day in [this post](/blog/daily-driving-nixos), with screenshots.
+I wrote more about using NixOS every day in a post on my blog, with screenshots: [What Daily Driving NixOS Taught Me About Declaring My Whole Computer](/blog/daily-driving-nixos).
+
+This repo builds my entire laptop, from the disk layout to the desktop and editor, using Nix flakes and home-manager. On most systems you install things one at a time and slowly forget what you changed. On NixOS you write down what the machine should have, and it builds itself to match. If this laptop broke tomorrow, I could set up a new one from this repo.
 
 The desktop runs niri with the noctalia shell, themed in catppuccin macchiato. My terminal setup is ghostty, fish, starship and zellij, and I edit in Neovim nightly and Zed. disko describes how the disk is partitioned. sops-nix keeps my secrets encrypted in the repo and decrypts them on the laptop with a key that isn't in it, which is why the repo can be public.
 
