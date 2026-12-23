@@ -35,7 +35,7 @@ export const educations: Education[] = [
     startDate: 'Apr 2026',
     endDate: 'Aug 2026',
     description: [
-      'writing optimal solutions and analyzing time and space complexity for programming problems using data structures and algorithms',
+      'Writing optimal solutions and analyzing time and space complexity for programming problems using data structures and algorithms',
     ],
   },
 ];
