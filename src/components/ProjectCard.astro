@@ -2,19 +2,23 @@
 import type { CollectionEntry } from 'astro:content';
 import { Image } from 'astro:assets';
 import { languageColor } from '../data/language-colors';
+import { isRepoOnly } from '../data/project-sort';
 
 interface Props {
   project: CollectionEntry<'projects'>;
 }
 
 const { project } = Astro.props;
-const { title, description, language, stack, cover, event, placement } = project.data;
+const { title, description, language, stack, cover, event, placement, repo } = project.data;
+const repoOnly = isRepoOnly(project);
 const shownStack = stack.slice(0, 4);
 const extra = stack.length - shownStack.length;
 ---
 
 <a
-  href={`/projects/${project.id}`}
+  href={repoOnly ? repo : `/projects/${project.id}`}
+  target={repoOnly ? '_blank' : undefined}
+  rel={repoOnly ? 'noopener noreferrer' : undefined}
   class="project-tile glow-card group flex min-w-0 flex-col transition-colors duration-300 hover:bg-bg-card-hover"
   data-tile
   data-slug={project.id}
@@ -34,10 +38,13 @@ const extra = stack.length - shownStack.length;
   <div class="flex min-w-0 flex-1 flex-col gap-2 p-5">
     <div class="flex min-w-0 items-start justify-between gap-3">
       <span class="truncate text-base font-semibold text-nvim-green">{title}</span>
-      {(event || placement) && (
+      {(event || placement || repoOnly) && (
         <div class="flex shrink-0 flex-wrap justify-end gap-1.5">
           {event && <span class="font-mono text-[10px] font-semibold text-nvim-orange">{event}</span>}
           {placement && <span class="font-mono text-[10px] font-semibold text-nvim-purple">{placement}</span>}
+          {repoOnly && (
+            <span class="border border-border-subtle px-1.5 font-mono text-[10px] text-text-secondary">repo only ↗</span>
+          )}
         </div>
       )}
     </div>

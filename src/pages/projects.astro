@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import ProjectCard from '../components/ProjectCard.astro';
 import ProjectsGallery from '../components/islands/ProjectsGallery';
 import Layout from '../layouts/Layout.astro';
-import { byProjectOrderThenDate } from '../data/project-sort';
+import { byProjectOrderThenDate, featuredProjects } from '../data/project-sort';
 
 const projects = await getCollection('projects', ({ data }) => import.meta.env.DEV || !data.draft);
 const tabs = [
@@ -11,16 +11,18 @@ const tabs = [
   { key: 'hackathons', label: 'hackathons', category: 'hackathon' },
   { key: 'agentic', label: 'agentic ai @ uiuc work samples', category: 'agentic' },
 ] as const;
-const groups = tabs.map((tab) => ({
-  ...tab,
-  items: projects.filter((project) => project.data.category === tab.category).sort(byProjectOrderThenDate),
-}));
+const groups = [
+  { key: 'featured', label: 'featured', items: featuredProjects(projects) },
+  ...tabs.map((tab) => ({
+    ...tab,
+    items: projects.filter((project) => project.data.category === tab.category).sort(byProjectOrderThenDate),
+  })),
+];
 ---
 
 <Layout title="Projects">
   <main class="mx-auto w-full max-w-4xl px-6 py-8" id="main-content" data-vim-layer="grid">
     <div data-animate>
-      <p class="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-nvim-green">Projects</p>
       <h1 class="gradient-text text-4xl font-bold tracking-tight md:text-5xl">Projects</h1>
       <p class="mt-3 text-base text-text-muted">things i've built. click on a tile!</p>
     </div>

@@ -49,7 +49,7 @@ export default function Help() {
         </dl>
         <div class="nvim-help-sub">projects</div>
         <dl>
-          <dt>1 2 3</dt>
+          <dt>1 2 3 4</dt>
           <dd>switch tab</dd>
           <dt>/</dt>
           <dd>filter tiles</dd>

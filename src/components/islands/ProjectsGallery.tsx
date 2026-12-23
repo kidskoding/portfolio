@@ -145,7 +145,8 @@ export default function ProjectsGallery(props: Props) {
           break;
         case '1':
         case '2':
-        case '3': {
+        case '3':
+        case '4': {
           const group = props.groups[Number(event.key) - 1];
           if (group) activateTab(group.key);
           break;
