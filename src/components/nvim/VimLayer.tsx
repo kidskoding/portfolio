@@ -36,13 +36,21 @@ export default function VimLayer() {
         (el) => !el.hidden && el.offsetParent !== null,
       );
     let cursor = 0;
+    let cursorShown = false;
 
     function paint() {
       const list = items();
       document.querySelectorAll('.vim-cursor').forEach((el) => el.classList.remove('vim-cursor'));
-      if (!list.length) return;
+      if (!list.length || !cursorShown) return;
       cursor = Math.max(0, Math.min(cursor, list.length - 1));
       list[cursor].classList.add('vim-cursor');
+    }
+    function showCursor(): boolean {
+      if (cursorShown) return false;
+      cursorShown = true;
+      paint();
+      reveal();
+      return true;
     }
     function reveal() {
       items()[cursor]?.scrollIntoView({ block: 'nearest' });
@@ -50,6 +58,7 @@ export default function VimLayer() {
     function moveItem(delta: number) {
       const list = items();
       if (!list.length) return;
+      if (showCursor()) return;
       cursor = Math.max(0, Math.min(list.length - 1, cursor + delta));
       paint();
       reveal();
@@ -57,6 +66,7 @@ export default function VimLayer() {
     function moveRow(dir: 1 | -1) {
       const list = items();
       if (!list.length) return;
+      if (showCursor()) return;
       const cur = list[cursor].getBoundingClientRect();
       const cx = cur.left + cur.width / 2;
       const candidates = list
@@ -72,6 +82,7 @@ export default function VimLayer() {
       reveal();
     }
     function jumpItem(index: number) {
+      cursorShown = true;
       cursor = index;
       paint();
       reveal();
