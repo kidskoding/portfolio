@@ -98,7 +98,7 @@ const pad = (cmd: string) => ' '.repeat(cmdWidth - `:${cmd}<Enter>`.length);
 
 <style>
   .intro {
-    line-height: 2ch;
+    line-height: round(2ch, 1px);
   }
   .line {
     display: block;
@@ -122,7 +122,7 @@ const pad = (cmd: string) => ' '.repeat(cmdWidth - `:${cmd}<Enter>`.length);
     outline-offset: 2px;
   }
   .blank {
-    height: 2ch;
+    height: round(2ch, 1px);
   }
   .logo-row {
     display: flex;
@@ -131,7 +131,7 @@ const pad = (cmd: string) => ' '.repeat(cmdWidth - `:${cmd}<Enter>`.length);
   .cell {
     display: inline-block;
     width: 1ch;
-    height: 2ch;
+    height: round(2ch, 1px);
   }
   .cell svg {
     display: block;
@@ -145,7 +145,7 @@ const pad = (cmd: string) => ' '.repeat(cmdWidth - `:${cmd}<Enter>`.length);
     vector-effect: non-scaling-stroke;
   }
   .sep {
-    height: 2ch;
+    height: round(2ch, 1px);
     background: linear-gradient(var(--color-nvim-fg3), var(--color-nvim-fg3)) center / 100% 1px no-repeat;
   }
   .intro-row {

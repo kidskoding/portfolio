@@ -1,6 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import devToIcon from '../assets/fi-swluxl-dev-to.png';
+import { icons as simpleIcons } from '@iconify-json/simple-icons';
 
 const contactLinks = [
   {
@@ -52,9 +52,6 @@ const mailPath =
 
 <Layout title="Contact">
   <main class="max-w-4xl w-full mx-auto px-6 py-8" id="main-content">
-    <p class="text-xs font-semibold uppercase tracking-[0.2em] text-nvim-green mb-3" data-animate>
-      Contact
-    </p>
     <h1 class="text-4xl md:text-5xl font-bold tracking-tight gradient-text" data-animate>
       Contact
     </h1>
@@ -70,9 +67,9 @@ const mailPath =
             data-vim-item
             target={item.external ? '_blank' : undefined}
             rel={item.external ? 'noopener noreferrer' : undefined}
-            class="group flex min-w-0 items-center gap-4 rounded-xl border border-border-subtle bg-bg-card p-5 transition-all hover:border-accent/40 hover:bg-bg-card-hover"
+            class="group flex min-w-0 items-center gap-4 border border-border-subtle bg-bg-card p-5 transition-all hover:border-accent/40 hover:bg-bg-card-hover"
           >
-            <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/5 ring-1 ring-white/10 transition-colors group-hover:ring-accent/30 {item.icon === 'mail' ? 'text-sky-400' : item.icon === 'linkedin' ? 'text-[#0A66C2]' : item.icon === 'github' || item.icon === 'x' ? 'text-white' : 'text-text-muted'} group-hover:text-accent">
+            <span class="flex h-12 w-12 shrink-0 items-center justify-center bg-white/5 ring-1 ring-white/10 transition-colors group-hover:ring-accent/30 text-text-primary">
               {item.icon === 'mail' && (
                 <svg class="h-6 w-6 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path d={mailPath} />
@@ -99,7 +96,14 @@ const mailPath =
                   <path d={xPath} />
                 </svg>
               )}
-              {item.icon === 'dev' && <img src={devToIcon.src} alt="" class="h-6 w-6 shrink-0" />}
+              {item.icon === 'dev' && (
+                <svg
+                  class="h-6 w-6 shrink-0"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  set:html={simpleIcons.icons.devdotto.body}
+                />
+              )}
             </span>
             <div class="min-w-0 flex-1">
               <p class="font-semibold text-text-primary group-hover:text-nvim-green transition-colors">{item.name}</p>

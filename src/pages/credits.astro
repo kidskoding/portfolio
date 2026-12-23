@@ -154,9 +154,6 @@ const link = 'text-nvim-blue underline hover:text-nvim-aqua transition-colors';
   description="The license for this site's code and writing, and credits for everything it borrows."
 >
   <main class="max-w-4xl w-full mx-auto px-6 py-8" id="main-content">
-    <p class="text-xs font-semibold uppercase tracking-[0.2em] text-nvim-green mb-3" data-animate>
-      Credits
-    </p>
     <h1 class="text-4xl md:text-5xl font-bold tracking-tight gradient-text" data-animate>
       License and credits
     </h1>
@@ -165,7 +162,7 @@ const link = 'text-nvim-blue underline hover:text-nvim-aqua transition-colors';
     </p>
 
     <section class="mt-10" data-animate>
-      <h2 class="text-lg font-semibold text-text-primary">Reusing my work</h2>
+      <h2 class="text-lg font-semibold text-nvim-green">Reusing my work</h2>
       <div class="mt-4 grid gap-4 sm:grid-cols-3">
         {reuse.map((item) => (
           <div class="glow-card p-5 flex flex-col gap-2" data-vim-item>
@@ -185,7 +182,7 @@ const link = 'text-nvim-blue underline hover:text-nvim-aqua transition-colors';
     </section>
 
     <section class="mt-12" data-animate>
-      <h2 class="text-lg font-semibold text-text-primary">Credits</h2>
+      <h2 class="text-lg font-semibold text-nvim-green">Credits</h2>
       <p class="text-text-secondary mt-1 text-sm">
         This site is built on the open source work of others. Thank you to everyone who has built and maintained these
         projects!
@@ -204,7 +201,7 @@ const link = 'text-nvim-blue underline hover:text-nvim-aqua transition-colors';
                   data-vim-item
                 >
                   {item.logo && (
-                    <span class="w-10 h-10 rounded-lg border border-border-default bg-bg-secondary/80 overflow-hidden flex items-center justify-center shrink-0">
+                    <span class="w-10 h-10 border border-border-default bg-bg-secondary/80 overflow-hidden flex items-center justify-center shrink-0">
                       <img
                         src={logo(item.logo)}
                         alt=""
@@ -242,7 +239,7 @@ const link = 'text-nvim-blue underline hover:text-nvim-aqua transition-colors';
     </section>
 
     <section class="mt-12" data-animate>
-      <h2 class="text-lg font-semibold text-text-primary">Trademarks</h2>
+      <h2 class="text-lg font-semibold text-nvim-green">Trademarks</h2>
       <p class="text-text-secondary mt-2 text-sm leading-relaxed">
         Company, school and certificate issuer logos, brand icons and project names belong to their owners. I use them
         to show where I worked, studied or earned a certificate and which tools I use; none of those owners endorses

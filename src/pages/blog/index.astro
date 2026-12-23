@@ -10,9 +10,6 @@ const posts = (await getCollection('blog', ({ data }) => import.meta.env.DEV || 
 
 <Layout title="Blog">
   <main class="max-w-4xl w-full mx-auto px-6 py-8" id="main-content">
-    <p class="text-xs font-semibold uppercase tracking-[0.2em] text-nvim-green mb-3" data-animate>
-      Blog
-    </p>
     <h1 class="text-4xl md:text-5xl font-bold tracking-tight gradient-text" data-animate>
       Blog
     </h1>
@@ -26,10 +23,10 @@ const posts = (await getCollection('blog', ({ data }) => import.meta.env.DEV || 
           <a
             href={`/blog/${post.id}`}
             data-vim-item
-            class="flex items-center gap-4 sm:gap-5 rounded-xl border border-border-subtle bg-bg-card p-5 transition-all hover:bg-bg-card-hover hover:border-border-accent group"
+            class="flex items-center gap-4 sm:gap-5 border border-border-subtle bg-bg-card p-5 transition-all hover:bg-bg-card-hover hover:border-border-accent group"
           >
             {post.data.coverImage && (
-              <div class="shrink-0 w-24 sm:w-40 aspect-[16/10] overflow-hidden rounded-lg bg-bg-secondary">
+              <div class="shrink-0 w-24 sm:w-40 aspect-[16/10] overflow-hidden bg-bg-secondary">
                 <img src={post.data.coverImage} alt="" class="w-full h-full object-cover" loading="lazy" />
               </div>
             )}

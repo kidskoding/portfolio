@@ -79,9 +79,6 @@ const projects = (await getCollection('projects', ({ data }) => import.meta.env.
     <a href="#main-content" class="skip-link">
       Skip to content
     </a>
-    <div class="orb orb-1" aria-hidden="true"></div>
-    <div class="orb orb-2" aria-hidden="true"></div>
-    <div class="orb orb-3" aria-hidden="true"></div>
 
     <NvimChrome currentPath={currentPath}>
       <slot />
@@ -119,6 +116,9 @@ const projects = (await getCollection('projects', ({ data }) => import.meta.env.
               duration: 0.6,
               delay: Math.min(index * 0.06, 0.5),
               ease: 'power3.out',
+              onComplete: () => {
+                (el as HTMLElement).style.transform = 'none';
+              },
             },
           );
         });
