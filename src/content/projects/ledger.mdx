@@ -1,0 +1,58 @@
+---
+title: "ledger"
+description: "code review analytics powered by IBM Granite (ibm skillsbuild ai builders challenge - august)"
+category: hackathon
+repo: https://github.com/kidskoding/ledger
+language: "TypeScript"
+stack: ["IBM Granite", "GitHub API"]
+date: 2026-08-24
+event: "IBM AI Builders Challenge"
+demo: https://ledger-eight-eta.vercel.app
+result: "Found 279 review catches in 450 pull requests from ruff, Next.js and pandas"
+team:
+  - name: Harshini Bondila
+    linkedin: https://www.linkedin.com/in/harshinibondila
+    github: Harshi2007176
+---
+
+Ledger looks at a GitHub repository and counts how many problems each person caught while reviewing other people's code. We built it because GitHub's contributor page only counts commits and lines added or deleted, so someone who spends most of their week reviewing barely shows up there.
+
+We ran it on the 150 most recent merged pull requests from each of three projects: ruff, Next.js and pandas.
+
+## How Ledger decides a reviewer caught a problem
+
+A reviewer has to comment on a specific line, and then a later commit has to change that file within 10 lines of the comment before the pull request merges. We call that a catch.
+
+Here's one from pandas. A pull request was fixing the random seed in some plotting examples, and it swapped `np.random.rand(1000)` for `rng.standard_normal(1000)`. A maintainer, jbrockmendel, [commented on that line](https://github.com/pandas-dev/pandas/pull/66992#discussion_r3858780623):
+
+> does it matter that this changed the distribution from U[0, 1) to standard normal?
+
+The [next commit](https://github.com/pandas-dev/pandas/commit/c8affcd2257dde04e3216bf9192fcb427fb2dd39) changed it to `rng.random(1000)`, which goes back to numbers between 0 and 1. On GitHub's contributor page, jbrockmendel gets no credit for that.
+
+Finding these is regular code that compares the comments with the diffs. IBM Granite then reads each comment and throws out the ones that are only about style, like "rename this variable".
+
+## The top three reviewers make most of the catches
+
+| Repository | Catches | Reviewers who made them | Share from the top three |
+|---|---|---|---|
+| `astral-sh/ruff` | 169 | 10 of 31 contributors | 88% |
+| `vercel/next.js` | 64 | 11 of 30 | 67% |
+| `pandas-dev/pandas` | 46 | 6 of 38 | 87% |
+
+![Bar chart from Ledger of catches per reviewer in ruff: MichaReiser 82, carljm 41, AlexWaygood 25, and seven others with 6 or fewer](./screenshots/ledger-reviewers.png)
+
+<p class="text-sm text-nvim-gray -mt-2 text-center">Ledger's results for ruff, where three people made 148 of the 169 catches</p>
+
+We expected the people with the most catches to rank low on GitHub's own numbers. In all three projects it was the other way around: people who wrote more code also tended to catch more problems (the rank correlation is between 0.51 and 0.56).
+
+Six of the 279 catches are from GitHub Copilot. We skip bot accounts by looking for `[bot]` at the end of the username, and Copilot's doesn't have it.
+
+## Rate-limited API calls were counted as "not a catch"
+
+This was for an IBM challenge about Bob, their coding agent, so we wrote the architecture and the shared types and had Bob write the analysis engine from them. Its tests passed, but on a long run IBM's API started rejecting our requests because we were sending too many. The code saved every rejected request as "not a catch", so our counts were too low and there was no error to tell us.
+
+Now it waits and tries again, up to four times. If all four fail, it still gets saved as "not a catch", which we need to fix.
+
+## Granite's accuracy hasn't been measured yet
+
+We picked 50 comments to label by hand so we could compare our answers with Granite's, but we haven't labeled them yet. Until we do, we can't say how often it's right.

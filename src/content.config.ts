@@ -1,4 +1,4 @@
-import { defineCollection } from 'astro:content';
+import { defineCollection, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
@@ -28,21 +28,25 @@ const projects = defineCollection({
     base: './src/content/projects',
     generateId: ({ entry }) => entry.replace(/\.(?:md|mdx)$/i, '').replace(/\/index$/, ''),
   }),
-  schema: ({ image }) =>
-    z.object({
-      title: z.string(),
-      description: z.string(),
-      category: z.enum(['project', 'hackathon', 'agentic']),
-      repo: z.string().url(),
-      language: z.string().optional(),
-      stack: z.array(z.string()).default([]),
-      date: z.coerce.date(),
-      cover: image().optional(),
-      event: z.string().optional(),
-      placement: z.string().optional(),
-      order: z.number().optional(),
-      draft: z.boolean().optional().default(false),
-    }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    category: z.enum(['project', 'hackathon', 'agentic']),
+    repo: z.string().url(),
+    language: z.string().optional(),
+    stack: z.array(z.string()).default([]),
+    date: z.coerce.date(),
+    event: z.string().optional(),
+    placement: z.string().optional(),
+    demo: z.string().url().optional(),
+    post: reference('blog').optional(),
+    result: z.string().optional(),
+    team: z
+      .array(z.object({ name: z.string(), linkedin: z.string().url().optional(), github: z.string().optional() }))
+      .optional(),
+    order: z.number().optional(),
+    draft: z.boolean().optional().default(false),
+  }),
 });
 
 export const collections = { blog, projects };

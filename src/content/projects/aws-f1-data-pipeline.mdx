@@ -1,0 +1,66 @@
+---
+title: "aws-f1-data-pipeline"
+description: "an extensible template that shows a production-style aws batch data pipeline for f1 data: lambda, s3, glue, athena, redshift serverless and Step functions, deployed with terraform!"
+category: project
+repo: https://github.com/kidskoding/aws-f1-data-pipeline
+language: "Python"
+stack: ["AWS", "Spark", "Glue", "Redshift", "Step Functions", "Terraform"]
+date: 2026-10-29
+order: 5
+result: "Driver points match the official standings in every season since 2021"
+---
+
+This is a batch data pipeline on AWS that loads every Formula 1 race and sprint result from 2021 to the current season into a Redshift warehouse. It stops if the numbers don't add up. I built it as a template for a production-style AWS pipeline.
+
+## Step Functions runs four steps and compares the row counts
+
+```mermaid padding=20 nodeSpacing=20 layerSpacing=36
+flowchart LR
+  API[F1 API] --> RAW[(S3 raw)]
+  RAW --> G[Glue Spark]
+  G --> CUR[(S3 tables)]
+  G --> REJ[(S3 rejects)]
+  CUR --> RS[(Redshift)]
+  CUR --> ATH[Athena]
+  RS --> C[Compare counts]
+  ATH --> C
+```
+
+1. A Lambda function pulls results from the Jolpica F1 API and saves the JSON to S3 exactly as it came in.
+2. A Glue job (Spark) flattens the JSON, sets the types, removes duplicates and builds six tables: results, races, drivers, teams, circuits and the official standings.
+3. Another Lambda loads those tables into Redshift Serverless.
+4. Athena counts the rows in S3, and the run fails if Redshift has a different number.
+
+You get an email when a run works or fails. All of the infrastructure is in Terraform, so one command puts it up and another takes it down.
+
+## Extract keeps the raw API responses
+
+The API allows short bursts of 4 requests a second and 500 an hour, so the client waits at least 0.3 seconds between calls. If the API says to slow down or has a server error, the client waits and tries again, up to five times, and each wait is longer than the last. Any other error stops the run right away, since asking again won't fix a bad request.
+
+Since the raw JSON is saved untouched, I can change the Glue job and run it again without calling the API. When a season is extracted again, its old files are deleted first. If the new download has fewer pages, an old page can't get left behind and mixed in.
+
+## Bad rows are rejected with a reason
+
+The API sends its numbers as text, so the Glue job reads every field as text and converts it afterwards. If you tell Spark to read them as numbers and one doesn't convert, you get an empty cell and no error. Here, that row goes to a `rejects/` folder marked `bad_number`, and you can see what was dropped and why. The other reasons are a missing key, negative points and a duplicate result.
+
+One race can be split across two pages of the API, so its rows have to be put back together. The job keeps one row per driver per race or sprint.
+
+At the end, the clean rows and the rejected rows have to add up to the raw rows, or the job fails.
+
+## Redshift replaces all six tables in one transaction
+
+The Lambda clears and reloads every table inside one transaction. Someone running a query sees all of the old data or all of the new data, never half of each, and if a load fails the old data is still there. It goes through the Redshift Data API, with no database driver to install.
+
+## Driver points are checked against the official standings
+
+Matching row counts only show that nothing went missing. The values could still be wrong. So the pipeline adds up each driver's points from the race and sprint results and compares the totals with the official standings, which come from a separate part of the API. They match for every driver in every season, from 21 drivers in 2021 to 23 in 2026.
+
+The official standings are only used for this check. Every other number comes from the race results.
+
+## A full run costs a few cents
+
+Nothing runs unless you start it, and the weekly schedule is off by default. Glue uses the minimum of two workers and stops after 10 minutes. Redshift only bills while a query runs and has a daily cap of about $0.75, and Athena stops any query that reads more than 1 GB.
+
+## The extract and Glue job also run without AWS
+
+You can run both locally with Docker and Spark 3.5, the same version Glue uses, then query the output with DuckDB. Trying a change costs nothing. The extract code only uses Python's standard library, so the same file runs on a laptop and in Lambda.

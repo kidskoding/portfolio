@@ -4,10 +4,40 @@ description: "An AI agent that handles product management using Go"
 category: agentic
 repo: https://github.com/kidskoding/pm-ai-agent
 language: "Go"
-stack: []
-date: 2026-05-01
+stack: ["Bubble Tea", "Gemini", "GitHub API"]
+date: 2026-01-21
 ---
 
-An AI agent that handles product management using Go.
+pm-ai-agent is a product manager that runs in your terminal. You start it inside a repo and talk to it, and it reads the code and git history, keeps a backlog, writes PRDs (documents that describe a feature before you build it) and opens GitHub issues.
 
-Writeup coming. Source and progress live in the [repo](https://github.com/kidskoding/pm-ai-agent).
+![A pm-ai-agent chat where it finds a gap in the payment webhooks of a sample store and adds a high priority task for it](./screenshots/pm-ai-agent-chat.png)
+
+<p class="text-sm text-nvim-gray -mt-2 text-center">A chat about a sample storefront repo</p>
+
+## Three jobs run while the terminal is open
+
+- After a new commit, it reads the TODOs and recent commits and adds tasks for what's missing, skipping ones already in the backlog.
+- Every morning it writes a standup from the last 24 hours of commits, one line per person. A day with no commits gets no standup.
+- On Mondays it writes an update for people who don't read code, such as a founder or an investor.
+
+The standup and the update also go to GitHub issues if you give it a token. The agent looks for a new commit every minute. If a job is still going when it gets triggered again, the second run is skipped, so two of them can't add the same tasks.
+
+Switching branches changes the latest commit too, but there's no new work in it, so the first job only runs when the new commit builds on the last one it saw. Without that check, going back and forth between two branches would review the same code every time.
+
+Each job has its own conversation. It doesn't show up in your chat, and you don't have to wait for it to finish before asking something.
+
+## Tasks and PRDs are plain files in your project
+
+Tasks are JSON files in `backlog/`, and PRDs and reports are Markdown in `docs/`, so you can review them in a diff and commit them like any other change. The backlog lives next to the code it's about, and there's no separate account or database to set up. If you don't like a task, you can edit the file.
+
+## Gemini can't read files outside the project folder
+
+It's a Gemini chat with seven tools, such as reading a file or adding a task. Gemini asks for a tool, gets the result and keeps going until it has an answer, for up to 25 rounds. When a tool fails, the error goes back to Gemini as text, and it can fix its request or tell you what went wrong.
+
+The file tools can't leave the project folder, even through a symlink, so Gemini can't read something like your SSH keys. It reads whatever is in the repo, and a file could contain instructions meant to trick it. The limit is in the code, so it holds no matter what the model asks for.
+
+Long files would fill up the conversation, so each read has a size limit. Large results from earlier turns are also replaced with a short note, and Gemini can call the tool again if it still needs one.
+
+If a reply fails after some tools already ran, the agent keeps a note of what they changed. Say it adds a task and then the connection drops. Without the note, it would forget about the task on the next message and add it again.
+
+The tests run the real Gemini SDK against a fake server, so they cover the whole tool loop without an API key.

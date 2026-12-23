@@ -1,13 +1,69 @@
 ---
 title: "smart-gRPC"
-description: "using AI agents to intercept gRPC protocols w Rust"
+description: "a rust gRPC service that checks a payment against your policies and answers allow, review or deny"
 category: agentic
 repo: https://github.com/kidskoding/smart-gRPC
 language: "Rust"
-stack: []
+stack: ["gRPC", "MCP", "LLM tool calling"]
 date: 2026-04-01
+order: 6
+result: "The AI model can tighten a decision but never loosen it"
 ---
 
-using AI agents to intercept gRPC protocols w Rust.
+smart-gRPC is a Rust service that checks a payment before it goes through. You send it the payment, and it answers allow, review or deny, with the policy it applied and a short reason.
 
-Writeup coming. Source and progress live in the [repo](https://github.com/kidskoding/smart-gRPC).
+Plain rules handle clear cases, like a $2,500 charge on a 12-day-old account. A language model reads the rest and catches things rules miss, like a casino listed as "entertainment". The rule for gambling only looks at the category, but the model can read the merchant's name.
+
+## The model can only make a decision stricter
+
+```mermaid padding=20
+flowchart LR
+  C[Payment] --> R[Rule checks]
+  R -->|deny| V[Verdict]
+  R -->|allow or review| M[LLM]
+  M -->|same or stricter| V
+  M -->|error or timeout| H[Review]
+  H --> V
+```
+
+A language model can be wrong, and someone can try to trick it. So it's never allowed to approve a payment that a rule has flagged.
+
+The three answers have an order: allow, then review, then deny. The rules run first, and the strictest one that matches sets a floor. If that's deny, the answer is final and the model is never asked, which also saves the call. Otherwise the model sees the payment, every policy and which ones already matched.
+
+The service then takes the stricter of the two. If a rule says review and the model says allow, the payment still goes to review. A prompt injection hidden in a merchant name can't loosen what the rules decided.
+
+## A model error sends the payment to review
+
+If the model errors or takes longer than 10 seconds, the payment goes to review, where a person can look at it. Allowing it would let bad payments through during an outage, and denying it would block good ones.
+
+Every answer says what decided it: the rules, the model or a fallback. If a lot of payments start coming back as fallback, the model is having trouble. The log also has the decision, the policies and how long each check took.
+
+## Policies the model makes up are dropped
+
+The model has to answer through a tool call with four fields: the decision, a risk score, the policies it applied, and one or two sentences of reasoning. There's no free text to parse, but the values can still be wrong, so the service checks them. It drops any policy id that doesn't exist and caps the risk score at 100. If the model cites a rule called "no-crypto" and you never wrote one, it won't show up in the answer.
+
+Amounts are stored in the smallest unit of the currency, so $1,200 is `120000`. The service writes that out as `1200.00` before the model sees it, so the model doesn't read cents as dollars. Missing fields, like a country, are written as "unknown".
+
+## Policies live in a TOML file
+
+A policy with a `when` table is checked in code, and one without is left to the model:
+
+```toml
+[[policy]]
+id = "new-account-limit"
+text = "Deny payments over $1,000 from accounts younger than 30 days."
+action = "deny"
+when = { currency = "USD", amount_over = 100000, account_younger_than_days = 30 }
+```
+
+The model reads the `text` of every policy, including the ones checked in code. The same sentence is also the reason you get back when a rule decides, so each policy is only explained in one place.
+
+Any model that speaks OpenAI's Chat Completions API and supports tool calling works, including a local one in Ollama. With no model, the rules decide alone. There's also an MCP server, so an AI agent can check a payment before making one.
+
+## The tests use a fake model that can fail or hang
+
+A real model gives different answers and costs money, so the tests swap in a fake one that returns whatever the test needs, or fails, or never answers. There are 26 tests. They check that a rule's deny never calls the model, that the model can't loosen a decision, and that a timeout goes to review. Some start the real gRPC and MCP servers and send payments through them.
+
+## One large payment split into ten isn't caught
+
+The service looks at one payment at a time and doesn't remember past ones. If the limit is $1,000, someone could send ten payments of $900 and each would look fine on its own. Catching that would mean storing each account's recent payments. I also haven't measured how often the model is right.

@@ -1,0 +1,33 @@
+---
+title: "dotagents"
+description: "dotfiles for agents (skills, plugins, scripts, etc.)"
+category: project
+repo: https://github.com/kidskoding/dotagents
+language: "Shell"
+stack: ["Claude Code", "Codex", "MCP", "Bash"]
+date: 2026-09-19
+---
+
+dotagents is the setup for all of my coding agents in one repo. One script installs my skills, plugins, MCP servers and settings for Claude Code, Grok Build, Codex, OpenCode, Cursor and Antigravity. Skills are instructions an agent loads for a certain kind of task, and MCP servers give it extra tools, like GitHub or a browser. Setting those up by hand in six apps means six places to update every time one changes.
+
+## Each MCP server is listed once for every agent
+
+Every agent can use the same MCP servers, but they all want the config in a different shape. OpenCode wants the command as one array, Zed calls them context servers, and Antigravity names the URL field differently. I list each server once in a JSON file, and the script rewrites it for each app. Adding a server is one new entry and one run of the script.
+
+You can run the scripts again at any time. Settings get merged into the file that's already there. Anything I changed by hand on that machine stays unless the repo sets the same key. My own skills are symlinks back to the repo, so editing one changes it for every agent.
+
+The GitHub and Firecrawl servers start through small scripts that read their tokens at launch, so neither token is ever written to an agent's config.
+
+## A hook runs a project's checks before Claude can stop
+
+An agent can say it's done when the code doesn't even pass the type checker. If a project has a `.claude/verify.sh`, my hook runs it when Claude tries to stop. If it fails, Claude is sent back with the last part of the output and told to fix the cause. If its changes didn't cause the failure, it's told to say so and leave it alone.
+
+Claude only gets sent back once. If the checks still fail after that, the hook lets it stop and shows me the error, so it can't get stuck in a loop on something it can't fix. The script also has 280 seconds to finish. Claude Code gives the hook 300, and going over that would let Claude stop without telling me anything.
+
+Running every check after every message would be slow, so the hook skips them when nothing changed. To know that, it has git hash the whole working tree, including files that aren't committed, and compares the result to the last run. Git normally does this through the index, which is where your staged files live. The hook makes a temporary copy of the index and uses that, so it never touches what I have staged.
+
+The hook has its own test script, which runs in CI along with ShellCheck. This site uses the hook for its format and type checks.
+
+## A second script sets up Claude Code in the cloud
+
+Claude Code can also run in a cloud container that starts empty, with none of my skills or settings. The second script does the same setup there, leaves out the servers that need my tokens, and points the browser tools at a headless Chromium. It adds about three minutes to the start of a session.

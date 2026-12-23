@@ -1,0 +1,37 @@
+---
+title: "linalgrs"
+description: "A Rust crate with Linear Algebra concept implementations from scratch"
+category: project
+repo: https://github.com/kidskoding/linalgrs
+language: "Rust"
+stack: ["crates.io"]
+date: 2025-02-06
+team:
+  - name: Mariano Rodriguez
+    linkedin: https://www.linkedin.com/in/mariano-f-r
+    github: mariano-f-r
+  - name: Aarnav Varanasi
+    github: flamebird797
+---
+
+linalgrs is a linear algebra library for Rust that we wrote from scratch. It has its own matrix and vector types, and it's published on [crates.io](https://crates.io/crates/linalgrs).
+
+It covers the basic operations, transpose, rank, determinant, inverse and LU decomposition. It solves systems of equations with Gaussian or Gauss-Jordan elimination, the method you learn by hand in class: subtract multiples of one row from the others until you can read off the answer. It also tells you when a system has no solution or infinitely many. For vectors, it checks if two are orthogonal or if a set is linearly independent.
+
+## Copying a matrix shares its rows
+
+Each row is stored behind an `Arc`, Rust's shared pointer. When you copy a matrix, the copy points at the same rows, and nothing is duplicated until you change something. Even then, only the row you changed gets its own copy. If you copy a 1,000-row matrix and edit one row, the other 999 are still shared.
+
+This helps elimination, which reads one pivot row over and over while it edits the rows below. `Arc` is also safe to share between threads, where Rust's simpler `Rc` pointer isn't.
+
+## The same code runs on integers and floats
+
+Everything is generic over a `Number` trait, so there's one version of each algorithm and it works for `i32`, `f64` and the other number types. The trait leaves out unsigned types like `u32`. Elimination subtracts rows from each other, and an unsigned number can't go below zero.
+
+Some operations only make sense for certain shapes. You can't multiply a 2 by 3 matrix by another 2 by 3, or take the determinant of one that isn't square. Those hand back an error or an empty result you can check for, so a bad shape doesn't crash your program. There are 41 tests, and they all pass.
+
+## Elimination doesn't swap rows yet
+
+Elimination divides by the number on the diagonal, so a zero there is a problem. The usual fix is to swap in a lower row that doesn't have a zero, and ours doesn't do that yet. If a zero lands on the diagonal, the inverse says the matrix is singular even when it isn't. Swapping in the row with the largest value would fix that and also cut down on rounding error.
+
+The determinant gets very slow as a matrix grows, since it expands into smaller and smaller matrices. A 10 by 10 turns into ten 9 by 9s, and each of those into nine 8 by 8s. Integer matrices also divide as integers, so 1 divided by 2 is 0. Use floats when you're solving a system. QR, eigenvalues and SVD are on the to-do list.

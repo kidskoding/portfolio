@@ -1,25 +1,67 @@
 ---
 title: "uiuc-datathon-2026"
-description: "third place winners for the uiuc datathon 2026 - team030: databricks aficionados; anirudh konidala, noemia mahmud, victoria nguyen"
+description: "third place winners of the uiuc datathon 2026 - team030: databricks aficionados; anirudh konidala, noemia mahmud, victoria nguyen"
 category: hackathon
 repo: https://github.com/kidskoding/uiuc-datathon-2026
 language: "Jupyter Notebook"
-stack: []
+stack: ["SARIMAX", "PyTorch", "pandas"]
 date: 2026-04-13
 event: "UIUC Datathon 2026"
 placement: "3rd place"
+order: 3
+result: "Third out of more than 200 teams"
+team:
+  - name: Noemia Mahmud
+    linkedin: https://www.linkedin.com/in/noemia-mahmud
+    github: noemiamahmud
+  - name: Victoria Nguyen
+    linkedin: https://www.linkedin.com/in/victoriawng
+    github: victoriawng
+post: uiuc-datathon-2026
 ---
 
-uiuc datathon 2026
+This is our forecast of how many people would call Synchrony's call centers in August 2025, made in 36 hours at the Illinois Statistics Datathon. It placed third out of more than 200 teams.
 
-**team 030 - databricks aficionados**: **anirudh konidala** [@kidskoding](https://github.com/kidskoding), **noemia mahmud** [@noemiamahmud](https://github.com/noemiamahmud), **victoria nguyen** [@victoriawng](https://github.com/victoriawng)
+Synchrony gave us data from four of its call queues, named A to D. For every 30-minute slot of the month, we had to predict how many people would call, how long each call would take, and how many callers would hang up. That came to 1,488 rows. A call center schedules its agents ahead of time for each half hour, which is why the forecast had to be that detailed.
 
----
+## We fixed impossible hang-up rates and call lengths
 
-# THIRD PRIZE WINNNNNNNERSSSSSSSSSSSSS!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+Some rows couldn't be right. We dropped the ones where 100% or more of the callers hung up, and capped the average call length at 1,000 seconds. A few days had a call length of zero, so we filled those in from the days around them.
 
-<img width="1092" height="614" alt="image" src="https://github.com/user-attachments/assets/b5f146ef-d3ba-49ce-bdc1-9f7e279ccf40" />
+We also marked weekends, holidays and the days next to holidays. People often call a bank the day before a holiday to deal with a bill, so those days can look different from the holiday itself.
 
----
+## We forecast each day, then split it into 48 slots
 
-**Check out our presentation here!!!**: https://mediaspace.illinois.edu/media/t/1_dmkfx20x
+The daily data went back two years, but the 30-minute data only covered April to June. One model for everything would have had just those three months to learn from. When we charted them, a day had almost the same shape in every queue.
+
+![Four line charts, one per queue, of average calls in each 30-minute slot. Each one is near zero overnight and peaks from about 9 to 11 AM](./screenshots/datathon-day-shape.png)
+
+<p class="text-sm text-nvim-gray -mt-2 text-center">Average calls in each 30-minute slot for the four queues, April to June 2025</p>
+
+So we split the problem in two. First, a SARIMAX model predicts the total for each day. SARIMAX is a statistics model for data over time, and it looks at the days just before, the same day a week earlier, and the weekend and holiday flags we gave it. We fit one for each queue and each measure, 12 in all, and they could learn from the full two years.
+
+Then we split the day's calls across its 48 slots. Each slot gets a share of the day, and the shares add up to 1. If a slot usually has 4% of a Monday's calls, it gets 4% of whatever we predict for that Monday.
+
+Call length and hang-up rate barely change from day to day, so for those we used the average for each weekday and slot.
+
+## Plain weekday averages beat our neural network
+
+We first trained a small PyTorch network to work out those shares. It took the day of the week and returned 48 numbers. We kept it small because 90 days isn't much to train on.
+
+To test it, we trained on April and May, forecast June, and compared it with something much simpler: the average for each weekday and slot. The averages did better on every queue we could score. The network's curve was too smooth. In queue C, the biggest one, it predicted about 250 calls a slot overnight when the real number was close to 10, and it was too low at the busiest times.
+
+We set the network's weight to zero. Every share we submitted came from the averages, multiplied by the daily totals from SARIMAX.
+
+## We raised every call forecast by 7% on purpose
+
+If a forecast is too high, a few agents sit idle. If it's too low, callers wait longer and more of them hang up. The scoring copied that and took off more points for predicting too few calls than too many.
+
+That made a forecast that's 10% low cost more than one that's 10% high, so we pushed every call volume forecast up by 7%. We ended up with more slots that were slightly too high and fewer that fell short. We left call length and hang-up rate alone, since staffing depends on how many calls come in.
+
+## Two of the four queues need more agents
+
+We also turned Synchrony's staffing data into the number of calls each day's agents could handle. We assumed they spend 85% of an 8-hour shift on calls, then divided by the average call length. The 85% was our own assumption.
+
+In queues B and D, the forecast was above that number on most days in August.
+
+I wrote about the whole weekend in [this post](/blog/uiuc-datathon-2026), and you can [watch our presentation](https://mediaspace.illinois.edu/media/t/1_dmkfx20x).

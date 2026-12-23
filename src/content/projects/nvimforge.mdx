@@ -1,0 +1,34 @@
+---
+title: "nvimforge"
+description: "convincing you to get on Neovim via a beginner-friendly, extensible environment bootstrapped with AstroNvim"
+category: project
+repo: https://github.com/kidskoding/nvimforge
+language: "Lua"
+stack: ["Neovim", "AstroNvim", "Nix", "Claude Code"]
+date: 2026-10-12
+post: why-i-use-neovim-with-ai
+---
+
+nvimforge is a Neovim setup for people who haven't used Neovim before. A fresh Neovim has no file tree, no tabs and very little language support, and you add each of those yourself with plugins. Here that's already done, and if you have Nix you can try it with one command without installing anything.
+
+![nvimforge editing a small Rust project, with the file tree on the left, a warning shown inline, and a status bar at the bottom](./screenshots/nvimforge-editor.png)
+
+<p class="text-sm text-nvim-gray -mt-2 text-center">nvimforge with a small Rust project open</p>
+
+The first launch opens to a dashboard with a file tree, tabs and a status bar. Fuzzy search, lazygit and language support for Rust, Python and Lua are set up, including debuggers for Rust and Python. Claude Code runs in a side panel that can see your open files and selections, so you can highlight a function and ask about it without pasting. I wrote about why I work this way in [this post](/blog/why-i-use-neovim-with-ai).
+
+## Your existing Neovim setup isn't touched
+
+The editor is AstroNvim with my settings on top. A Nix flake wraps it in a launcher that brings its own tools, such as ripgrep, lazygit, Node and a C compiler, so it doesn't matter what's on your machine.
+
+Neovim normally reads one config folder, so trying someone else's setup means moving your own out of the way. The launcher gives nvimforge its own name and its own folders for config, plugins and cache. The two never see each other, and you can delete one without losing the other.
+
+Git also looks for its settings in the config folder, so inside nvimforge it could no longer find your name and email. The launcher now finds your real Git config before it switches folders and passes it along.
+
+## A second launcher shows what a new user sees
+
+A copy that's been used for a while has plugins downloaded and settings saved, so a problem on the first launch wouldn't show up in it. The second launcher starts from an empty temporary folder every time and deletes it when you quit. Another one runs the config straight from your checkout while you're working on it. There are versions of each for the Neovide GUI.
+
+## Press space to see every key
+
+Neovim has a lot of shortcuts to remember. Press space, wait a moment, and a popup lists every shortcut that starts with it. Press another key and it narrows down, so you can find something without looking it up. The settings have plain-English comments, so you can tell what each one does before you change it, and more languages are one line each to turn on.

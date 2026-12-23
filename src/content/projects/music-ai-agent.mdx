@@ -1,11 +1,39 @@
 ---
 title: "music-ai-agent"
-description: "a headless agentic AI music agent built using Go that selects your next Spotify track using Databricks analytics and Google Cloud infrastructure, adapting to your mood, context, and preferences in real-time"
+description: "a dj for your spotify account that runs in the terminal and keeps the next track queued"
 category: agentic
 repo: https://github.com/kidskoding/music-ai-agent
 language: "Go"
-stack: []
+stack: ["Spotify API", "Gemini", "SQLite", "Databricks"]
 date: 2026-04-01
 ---
 
-a headless agentic AI music agent built using **Go** that selects your next Spotify track using **Databricks** analytics and **Google Cloud** infrastructure, adapting to your mood, context, and preferences in real-time
+music-ai-agent watches what you're playing on Spotify and keeps one track queued that sounds close to it. It picks from your own top tracks. With a Gemini API key, Gemini makes the final pick and says why:
+
+```text
+21:14:02  playing      Holocene · Bon Iver  (relaxed, energy 0.21)
+21:14:03  queued       Pink Moon · Nick Drake  (relaxed, energy 0.18)
+                       Another hushed acoustic track, so the mood holds.
+```
+
+## Tracks are matched by energy and mood
+
+Every track gets two scores from 0 to 1: energy, and valence, which is how positive it sounds. Spotify stopped giving these to new apps in November 2024, so I get them from ReccoBeats, a free API that still has them for Spotify tracks.
+
+You can picture those two scores as a point on a square. A calm, sad song is in one corner and a loud, happy one is in the opposite corner. The agent takes the average point of the last three tracks you heard and sorts your top tracks by how far they are from it.
+
+The pool is your most played tracks from the last month and the last six months. It holds back the last 20 tracks you heard so you don't get repeats, unless there's nothing else left to play.
+
+## Gemini can only choose from the 12 closest tracks
+
+The code does the sorting first and sends Gemini a short list. Its answer has to be one of the IDs on it, so it can't queue a song that doesn't exist. If Gemini fails or you don't have a key, the agent picks at random from up to five of the closest tracks. Always taking the closest one would play the same songs in the same order every session. A track that's much further from the mood than the closest one is left out, so you don't jump from something calm to something loud.
+
+## Skipped songs stay out for a week
+
+Spotify doesn't tell apps when you skip a song, so the agent has to work it out. It checks what's playing every 10 seconds. When the track changes, it looks at how much of the last one was left. A song that ended by itself could have had up to 10 seconds left at the last check, so only more than that, plus a few seconds of slack, counts as a skip. That track is out for the rest of the session and the week after.
+
+## Every play is logged to SQLite or Databricks
+
+Each track is saved with its mood, if you skipped it, and why it was picked. That log is how it remembers last week's skips when you start it again. The default is a local SQLite file, and it can go to a Databricks table instead.
+
+You need Spotify Premium, because Spotify only lets apps add to the queue for Premium listeners.

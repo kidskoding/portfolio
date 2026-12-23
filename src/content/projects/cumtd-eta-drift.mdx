@@ -1,0 +1,33 @@
+---
+title: "cumtd-eta-drift"
+description: "auditing real-time CUMTD transit ETA stability using CUMTD v3 data, dbt, and Databricks to measure estimate drift and system reliability"
+category: project
+repo: https://github.com/kidskoding/cumtd-eta-drift
+language: "Python"
+stack: ["Databricks", "dbt", "AWS Lambda", "Delta Lake"]
+date: 2026-04-13
+---
+
+This project measures how much bus arrival estimates change before the bus shows up. The app only shows you the latest estimate. If it said 5 minutes, then 9, then 3, you'd never see the ones that turned out wrong. So I save all of them for CUMTD, the bus system in Champaign-Urbana, and compare them.
+
+## A Lambda saves bus estimates every two minutes
+
+The API has no history. It only tells you what it thinks right now, so the only way to see an estimate change is to keep asking. The Lambda asks for departures at up to 150 groups of stops, 10 at a time, and saves each snapshot to S3 with the time it was taken.
+
+A Databricks job loads the snapshots into Delta tables, then dbt builds the models and tests them. For each trip at each stop, dbt lines up the estimates by the time they were saved and compares each one with the one before it. Take a bus the app first expected at 5:10, then 5:14, then 5:12. Its estimates moved forward 4 minutes and then back 2. From rows like that I get three numbers:
+
+- drift: the gap between the earliest and latest arrival time the app predicted, which is 4 minutes for that bus
+- backward jumps: how often the estimate moved earlier. That's how you miss a bus, because you left the house based on the later time
+- volatility: how much the estimate moves from one snapshot to the next
+
+A trip needs at least two snapshots at a stop to count, since one estimate has nothing to be compared with.
+
+## Each bus route gets a trust score
+
+The score starts at 100 and loses 9 points for every minute of drift, down to a floor of 10. It uses the route's 90th percentile drift, which means 9 out of 10 trips drifted less than that. An average would hide the bad trips. A route with 4 minutes of drift at that point scores 64. Up to 2 minutes of drift is labeled "Safe to trust" and up to 5 is "Keep checking". Past that it's "Add buffer", with a suggested number of minutes.
+
+The same scores are worked out for each stop, and for each route at each stop, so you can tell if a whole route is unreliable or only one part of it. There's also a small scikit-learn model that looks at the estimate you have now and predicts if it will still move by 3 minutes or more.
+
+## Real arrival times aren't in the data
+
+The API only gives estimates, so I can measure how steady they are but not when the bus really pulled up. An estimate could stay the same the whole time and still be wrong, and that route would get a high score. Checking that would take real arrival times, such as the buses' GPS positions.

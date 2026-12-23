@@ -1,0 +1,31 @@
+---
+title: "gen-z-claude-bro"
+description: "claude code speaks to you like a gen z bro"
+category: project
+repo: https://github.com/kidskoding/gen-z-claude-bro
+language: "TypeScript"
+stack: ["Claude Code", "Agent skills"]
+date: 2026-04-29
+---
+
+gen-z-claude-bro is a plugin that makes your coding agent talk like a Gen Z bro while keeping the technical answer correct. It's a joke with real tests. Ask about a token check that lets expired logins through, and you get this:
+
+> bro your auth middleware did NOT understand the assignment 💀 token expiry check is using `<` not `<=`, that's the ick. fix:
+
+There are three levels. `lite` adds a little slang, `full` is the default, and `ultra` is maximum chaos. It works with Claude Code, Cursor, Copilot, Windsurf, Cline and any other agent that takes a system prompt.
+
+## Slang turns off for code and security warnings
+
+The style is a Markdown file of instructions. It has a table that maps normal words to slang, so "fixed" becomes "we ate that. no crumbs." and "refactoring" becomes "glow up arc". It also describes the three levels and shows the same answer at each one.
+
+The file also says when to stop. Code, commits and pull requests are written normally, and so are security warnings and anything that can't be undone. Nobody should have to decode slang to find out that a command deletes their database, and nobody wants 💀 in their git history.
+
+## Two hooks load the slang and remember the level
+
+A hook is a small script that Claude Code runs at a set moment. One of mine loads the instructions when a session starts, so you never have to ask. The other reads each prompt you send, looking for `/bro ultra` or "stop gen z", and saves the current level to a small file. The stop phrase has to be the whole message. If you ask "how do I stop gen z slang in this file", it stays on. The status line reads that file to show a `[GEN-Z:ULTRA]` badge.
+
+A crash in a hook would stop your session from starting, so both of them fail silently. If the settings file is broken, or the machine has neither Bun nor Node, the session starts as if the plugin weren't there. The tests cover both cases.
+
+## One script keeps nine version numbers in sync
+
+Claude Code, Codex, Cursor, Copilot and Gemini each want their own manifest, so the version number is in nine files. One script copies the number from `package.json` into all of them. Another one fails if any file disagrees, the copies of the instructions don't match, or a hook points at a script that isn't there. That one also runs in CI.

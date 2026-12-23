@@ -1,0 +1,70 @@
+---
+title: "candyops"
+description: "allergy-safe Halloween candy picks from Kaggle data, built with Databricks and dbt"
+category: project
+repo: https://github.com/kidskoding/candyops
+language: "Python"
+stack: ["Databricks", "dbt", "Spark", "Unity Catalog", "MLflow"]
+date: 2026-11-03
+order: 4
+result: "A peanut-free bowl of candy keeps 78% of the popularity"
+post: halloween-candy-food-allergies
+---
+
+import charts from '../blog/halloween-candy-food-allergies/charts.json';
+import Chart from '../../components/charts/Chart.astro';
+
+candyops is a data pipeline that works out which Halloween candy to buy when a kid on your street has a food allergy. It joins a candy popularity vote with a crowdsourced database of 356,001 packaged foods, and for each common allergy it builds a bowl of the 10 most popular candies whose labels don't list it.
+
+## How much popularity each allergy costs
+
+<Chart
+  kind="hbar"
+  title="Popularity kept by each allergy-safe bowl"
+  subtitle="Average win rate of each 10-candy bowl, as a share of the unrestricted bowl. Hover a bar to see the bowl."
+  data={charts.popularity}
+  options={{ max: 100, step: 25, suffix: '%', xTitle: 'Popularity kept (unrestricted bowl = 100%)', yTitle: 'Bowl', rightPad: 240 }}
+  height={400}
+/>
+
+In the vote, people picked between two candies at a time, and a candy's win rate is how often it got picked. The chart compares each bowl's average win rate with the bowl you'd buy if nobody had an allergy. Going peanut-free costs a lot because seven of the ten most popular candies are made with peanuts or peanut butter. Going gluten-free costs the least, and Reese's can stay.
+
+The allergen data comes from crowdsourced ingredient lists and can be out of date, so always read the label. I go through the results in [this post](/blog/halloween-candy-food-allergies).
+
+## One Databricks job runs every day to build the bowls
+
+The job has three layers of tables. Spark loads the raw files into bronze tables with every column kept as text, so nothing gets changed or lost on the way in. dbt cleans them into silver tables, where it sets the types, turns serving sizes like "1 bar (45 g)" and "1.55 oz" into grams, and links products to candies. The gold tables hold the finished bowls.
+
+Both main datasets are from 2017, so I added the daily change feed from Open Food Facts to check if the answer still holds. They delete each file after about two weeks, so the job copies new ones into its own storage first. It keeps track of which files it has loaded, and each one goes in exactly once no matter how often the job runs. It also keeps every past version of a candy's label, so I can see when a recipe changed.
+
+The first two weeks had 98,694 product edits, and 348 of them were for candies in the vote. 21 candies had enough current data to look at, and 12 of them had at least one allergen status change. The bowls themselves still use the 2017 data.
+
+## Hand-written rules match candy names to products
+
+The popularity vote says "Twix", and the food database has lots of products with Twix in the name. Matching by name alone linked 53 candies, but it also pulled in 80 products that aren't candy, like coffee creamer and cereal.
+
+I wrote a text pattern by hand for each candy, and filtered out the lookalikes first. Names are lowercased and lose their accents and apostrophes before matching, so "M&M's" and "m&ms" count as the same thing. The rules link 67 candies with no false matches.
+
+## "May contain" and "free of" are read separately
+
+You can't just search a label for the word "peanut". "May contain peanuts" is a warning and "peanut free" means the opposite, and "cocoa butter" has nothing to do with milk. The parser splits off everything after a "may contain" phrase and removes "free of" phrases before it looks for allergens. It reads labels in English, French and German.
+
+Labels for the same candy also disagree. Each candy ends up as contains, varies, may contain, not listed or unknown, and a bowl only takes candies marked "not listed" with at least two ingredient lists behind them. A candy with no data counts as unknown, never as safe.
+
+US labels decide when there are at least three of them, because the same bar can have a different recipe in Europe. With fewer than three, every country counts. I added that after two bad US records outvoted 25 correct Snickers labels. One was a popcorn someone had named "Snickers".
+
+## Butterfinger got into the peanut-free bowl
+
+Its only matching products with ingredient lists were a caramel apple and marshmallow squares made with it, and neither list gave it away. The popularity data has its own tag for candies with peanuts or almonds. Now the peanut-free and nut-free bowls also leave out every candy with that tag, whatever the labels say.
+
+## Tests check the row count and every bowl
+
+26 rows have a stray `\r` in the middle, a character that pandas reads as a line break. That splits those rows in two and turns 356,001 rows into 356,027, with no error. I split the file on `\n` only, and a dbt test pins the count so it can't come back.
+
+Other tests check that every candy in a restricted bowl is clear of that allergen, that no peanut or almond candy reaches a nut-free bowl, and that the change feed has no missing days.
+
+## One bowl for kids with different allergies
+
+You usually don't know who will knock, so I also built a single bowl for everyone from published US allergy rates for peanut, milk and tree nut. The best one is the regular top 10 with Butterfinger swapped for Starburst, which is safe for all three.
+
+It treats each allergy separately, even though about 40% of kids with food allergies have more than one. I didn't have rates for the combinations.

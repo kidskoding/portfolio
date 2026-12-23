@@ -1,0 +1,45 @@
+---
+title: "nixos-config"
+description: "a fully reproducible and declarative linux machine"
+category: project
+repo: https://github.com/kidskoding/nixos-config
+language: "Nix"
+stack: ["NixOS", "home-manager", "niri", "sops-nix", "disko"]
+date: 2026-02-04
+post: daily-driving-nixos
+---
+
+This repo builds my entire laptop, from the disk layout to the desktop and editor, using Nix flakes and home-manager. On most systems you install things one at a time and slowly forget what you changed. On NixOS you write down what the machine should have, and it builds itself to match. If this laptop broke tomorrow, I could set up a new one from this repo. I wrote about what NixOS is like to use every day in [this post](/blog/daily-driving-nixos), with screenshots.
+
+The desktop runs niri with the noctalia shell, themed in catppuccin macchiato. My terminal setup is ghostty, fish, starship and zellij, and I edit in Neovim nightly and Zed. disko describes how the disk is partitioned. sops-nix keeps my secrets encrypted in the repo and decrypts them on the laptop with a key that isn't in it, which is why the repo can be public.
+
+## Adding a feature to the laptop takes one file
+
+Every `.nix` file under `modules/` loads on its own and adds its settings to a named group. The laptop is a list of the groups it wants, so there's no central import list to update. The files are split by feature. Everything for the desktop is together, including both the system settings and the ones for my user, and turning a feature off means removing one line from this list:
+
+```nix
+modules = with self.nixosModules; [
+  base
+  shell
+  stylix
+  catppuccin
+  niri
+  noctalia
+  desktop
+  gaming
+  dev
+  agents
+];
+```
+
+## A broken config never gets committed
+
+I change the machine by editing the repo and running one script. It stages everything first, since a flake can't see files git doesn't know about, and stops if nothing changed. Then it formats the files, shows me the diff and switches to the new system. If the build fails, it prints the errors and stops before the commit.
+
+If it works, the script commits with the generation number and pushes. NixOS calls each version of the system a generation, and you can pick an older one from the boot menu. Since the commit has the same number, each one matches a system I can boot back into, and I can look up what changed between the one that worked and the one that didn't.
+
+My Neovim config lives in this repo too. The same script pushes it to its own repo, [kidskoding.nvim](https://github.com/kidskoding/kidskoding.nvim), so people can use it without the rest. CI checks the formatting and evaluates the laptop's config on every push.
+
+## Starter templates for nine kinds of project
+
+They include Rust, Go, Python and Rails. One command sets up a new project with its compiler and tools pinned to exact versions, so nothing has to be installed on the laptop itself. Each one builds with Nix straight from the language's own lockfile.

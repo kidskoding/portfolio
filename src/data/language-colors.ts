@@ -15,6 +15,7 @@ export const languageColors: Record<string, string> = {
   'Jupyter Notebook': '#DA5B0B',
   Lua: '#000080',
   Nix: '#7e7eff',
+  MDX: '#fcb32c',
 };
 
 const FALLBACK = 'var(--color-nvim-gray)';

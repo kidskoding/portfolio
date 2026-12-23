@@ -1,0 +1,29 @@
+---
+title: "nes-emulator"
+description: "a NES (Nintendo Entertainment System) emulator built using Rust 🕹️"
+category: project
+repo: https://github.com/kidskoding/nes-emulator
+language: "Rust"
+stack: ["6502 CPU"]
+date: 2024-12-29
+---
+
+This is a Nintendo Entertainment System emulator I'm writing from scratch in Rust. An emulator is a program that acts like the console's hardware, so the original games can run on it unchanged. So far it has most of the CPU, a version of the 6502 chip. It doesn't play games yet.
+
+## The CPU looks up each instruction in a table
+
+A game is a long list of bytes. The emulator reads one from memory, looks it up in a table, runs the matching instruction and moves on to the next. Reading `A9` followed by `05`, for example, means "put the number 5 in register A". The table has 137 opcodes with their name, length, cycle count and addressing mode. The official 6502 set has 151 opcodes for 56 instructions, and I have 46 of those instructions so far.
+
+There are more opcodes than instructions because most instructions can find their data in several ways. `LDA` alone has eight. It can load a value written in the program, one at a fixed address, or one at an address it has to look up first. I wrote the addressing modes once, in one function that returns where the data is. Each instruction only says what it does with the value, so all eight versions of `LDA` share the same few lines.
+
+## Bugs in the original chip are copied too
+
+Games were written for the real chip, quirks included. An indirect `JMP` whose pointer sits at the end of a 256-byte page reads its second byte from the start of the same page, which is a bug in the original hardware. If the pointer is at `$30FF`, the second byte should come from `$3100`, but the chip reads `$3000`. Mine does the same.
+
+The CPU also has status flags, single bits that record what happened in the last instruction, and the branch instructions read them to decide where to go next. If one is wrong, the game takes the wrong path somewhere later and it's hard to tell why.
+
+Adding two numbers sets one flag if the result doesn't fit in a byte and a different one if the sign came out wrong. 200 plus 100 is too big for a byte, so it sets the first. 100 plus 100 fits, but read as a signed byte the answer is negative, so it sets the second. Subtraction works by adding the inverted value, the way the hardware does it, so it follows the same rules. Each instruction has its own tests. There are 117, and they all pass.
+
+## The last 10 CPU instructions and the graphics chip are missing
+
+The 10 instructions left are mostly register transfers like `TXA` and stores like `STX`. The cycle counts are in the table but nothing uses them yet. On the real console, the graphics chip draws the screen while the CPU runs, and games change things at exact moments partway through a frame. The cycle counts are how the two will stay in step. Without that chip there's nothing on the screen yet, so for now the tests are how I know it works.

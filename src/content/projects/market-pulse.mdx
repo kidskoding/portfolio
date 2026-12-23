@@ -1,0 +1,34 @@
+---
+title: "market-pulse"
+description: "a terminal finance dashboard TUI that connects to Plaid to read real brokerage holdings, then fans out to multiple data agents that pull market prices, news, and macro context, synthesized by Anthropic Claude into a plain-English brief explaining why your stock portfolio shifted today"
+category: agentic
+repo: https://github.com/OpenAgents-Illinois/market-pulse
+language: "Go"
+stack: ["Bubble Tea", "Plaid", "Finnhub", "FRED", "Claude API"]
+date: 2026-03-23
+---
+
+market-pulse is a terminal dashboard that explains why your stocks moved today. It reads your holdings, checks prices and news, and has Claude write a short explanation in plain English.
+
+## Four agents collect the data and Claude writes the summary
+
+- a portfolio agent reads your holdings from Plaid
+- a price agent gets a live quote for each ticker from Finnhub
+- a news agent pulls up to three headlines per ticker from the last 48 hours, also from Finnhub
+- a macro agent reads numbers such as the Fed funds rate, CPI and the 10-year Treasury yield from FRED
+
+Each agent is offered to Claude as a tool. Claude asks for one, gets the result back, and decides what it needs next. If a stock dropped 4%, it can go and read the headlines for that ticker, then check if something like interest rates explains it. It's told to spend its effort on positions that moved more than 1% and only get a quote for the rest. It's also told not to give buy or sell advice.
+
+What the agents bring back goes to Claude and the dashboard at the same time. The prices and news you scroll through are the same ones Claude read, so you can check what it says against them.
+
+The project is still in progress. Right now the agents run as tools inside one Claude loop, and splitting them out is next.
+
+## You still get a summary when Claude fails
+
+The dashboard depends on four outside services, and any of them can be slow or down. If one lookup fails, Claude gets the error as the answer to its request and carries on with the rest.
+
+If the Claude request itself fails, the app tries other Claude models. If those fail too, or it runs past a minute, you get a plain summary built from the prices and headlines that already came in, and it says that's what you're reading. Claude gets at most 25 rounds of asking for tools. A model that keeps looking things up and never writes the summary gets cut off there.
+
+## A Plaid test account is the default
+
+Plaid is the service that connects apps to banks and brokerages. The app starts with a Plaid sandbox account and test holdings, so you can see it work before you connect anything of your own. After the first run, the access token is saved on your machine and used again. In production mode, the first run opens Plaid Link in your browser so you can connect a real brokerage. You can also skip Plaid and pass a list of tickers. The interface is written in Go with Bubble Tea.

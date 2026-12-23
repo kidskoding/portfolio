@@ -1,0 +1,33 @@
+---
+title: "portfolio"
+description: "my developer portfolio! 🗺️"
+category: project
+repo: https://github.com/kidskoding/portfolio
+language: "MDX"
+stack: ["Astro", "SolidJS", "Tailwind CSS", "GSAP"]
+date: 2026-02-12
+---
+
+This is the site you're on. It looks and works like Neovim in catppuccin macchiato: pages open as buffers with tabs along the top, the sidebar is a file explorer, and the home page starts on Neovim's `:intro` splash.
+
+## Every Vim key has a button that does the same thing
+
+`j` and `k` scroll, `space e` toggles the explorer, and `space space` opens a fuzzy finder for every page, post and project. There's also a command line with completion, so you can type `:e resume.astro` or switch the theme with `:colorscheme`. Press `?` to see every key.
+
+You don't need to know Vim, since everything can be clicked too. On a phone the explorer becomes a drawer, and the splash tells you to tap.
+
+## Tabs stay open when you change pages
+
+The pages are static Astro and MDX, so the text is there before any JavaScript runs. The interactive pieces, like the command line and the explorer, are small SolidJS components on top.
+
+Moving between pages swaps in the new page and rebuilds most of those components, which would reset your open tabs on every click. So that state lives in one shared store outside of them, and it's saved for the session, so a refresh keeps your tabs too.
+
+The tab bar and the explorer aren't rebuilt at all. When they were, the bar would shrink to one tab and grow back, and the open folders would snap shut, every time you clicked something. Now the same two pieces stay on the screen and only update what changed. I also turned off the browser's page transition, which took a picture of the page before each switch and made every click slower.
+
+## Code blocks change color with the theme
+
+Each code block is highlighted in all four catppuccin flavors when the site builds, and CSS picks the one you're using. Switching themes is instant, and your browser never downloads a syntax highlighter. A short script applies your saved choice before the page is drawn, and you don't see a flash of the wrong colors.
+
+The mermaid diagrams are also turned into SVGs at build time, so you don't download a diagram library to read one. The library I use guessed the width of its labels wrong for JetBrains Mono, and the text spilled out of its boxes, so I patched it to measure the font correctly.
+
+GitHub Actions checks formatting, types and the build on every push, and Vercel deploys from `master`. `:checkhealth` lists the fonts, theme and versions the site runs on.

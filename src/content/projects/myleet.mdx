@@ -1,0 +1,60 @@
+---
+title: "myleet"
+description: "an interactive and personalized leetcode experience ( ദ്ദി ˙ᗜ˙ )"
+category: project
+repo: https://github.com/kidskoding/myleet
+language: "TypeScript"
+stack: ["Python", "Pyodide", "CodeMirror"]
+date: 2025-09-22
+order: 1
+demo: https://myleet.dev
+result: "Practice in five languages in the browser, with 285 company problem sets"
+---
+
+myleet is a LeetCode practice site that remembers how every attempt went and uses that to pick what you practice next. It logs when you open a problem, run the tests, use a hint, pass or give up. Your review dates, your plan and your weak spots are all worked out from that log.
+
+You start with a diagnostic that takes about 15 minutes and doesn't need an account. Eight questions show a real problem and ask which pattern solves it, such as sliding window or graph search. Then you code up to three problems from the patterns you were least sure about. Each pattern comes out as strong, shaky or "start here", and the first "start here" pattern becomes the first module of your plan.
+
+## Problems come back after 1, 3, 7, 14 and 30 days
+
+Every problem you finish sits on one of five levels, and the level decides when you see it again. It only moves up on a clean pass, which means every test is green, you didn't open a hint or the solution, you never restarted the timer, and you finished inside 25 minutes. Anything else sends it back to level 1, so it returns the next day.
+
+Those gaps also change for each topic, based on your last 10 reviews in it. If 9 of them were clean, the gaps grow by half, so 7 days becomes 11. If fewer than 5 were clean, they're cut in half, so 7 days becomes 4. You could be on long gaps for arrays and short ones for graphs in the same week.
+
+## The planner fills each day up to your interview date
+
+You tell it when your interview is, which company it's with, and which hours you're free. The planner then plays the calendar forward one day at a time. It assumes each planned review will pass, moves that problem up a level, and works out when it comes back next. That way it can already see which reviews will land in the week before your interview.
+
+Each day fills in a fixed order. Reviews that are due go first, starting with the most overdue, then a mock interview or check-in if one is due, then new problems. The day never goes over the time you said you have, and what doesn't fit moves to the next one.
+
+![A week of a sample myleet plan for a Google interview, with reviews placed in each evening and a note that a missed Sunday session was moved into the next free days](./screenshots/myleet-plan.webp)
+
+<p class="text-sm text-nvim-gray -mt-2 text-center">The plan for a test account with a Google interview in 24 days</p>
+
+A long list of overdue reviews could take over every day, and you'd never see anything new. So on most days the planner keeps 25 minutes free of reviews, which is enough for one new problem, and the backlog clears a little more slowly. The last two days before an interview are the opposite: they're only for review.
+
+The plan is rebuilt from your real history every time. If you miss a day, its work moves forward to your next free slot. Nothing in it is random, and the same history always gives the same plan.
+
+## Each weak topic gets a likely cause and a drill
+
+Every technique has a mastery score, and an attempt from three weeks ago counts half as much as one from today. After two attempts at a technique with a low score, myleet names the most likely reason you're stuck: you couldn't start, picked the wrong approach, missed edge cases, ran over time, or forgot something you used to know. Each reason leads to a different next step. If you keep missing edge cases, for example, you get an edge-case drill on a problem you've seen.
+
+It also looks at which tests you fail. The tests have names, so it can tell that you broke on empty input or on duplicates. A mistake only counts once per problem. Failing the same empty-input test ten times is one slip, and missing it on two different problems is a pattern. This all comes from test names and error types, with no AI model involved.
+
+## One set of Python tests grades five languages
+
+Your code runs in the browser and never goes to a server. Python runs in Pyodide, which is Python compiled to WebAssembly, against the problem's pytest file. You can also write C++, Java, JavaScript or TypeScript, and those are graded by the same Python tests. clang compiles the C++ and TeaVM compiles the Java, both in the browser.
+
+To make that work, I put a stand-in Python function where the solution would be. When a test calls it, the stand-in turns the arguments into JSON, calls your code in its own language, and turns the answer back into Python. The test never knows the difference.
+
+Trees and linked lists were harder to pass across. They're sent as a flat table of nodes, so a very deep list or one with a cycle can't break it. Each node also keeps its number. If your code rewires a list and returns one of its nodes, the test gets back that exact node, which it needs for problems where you change the list in place.
+
+Some tests search the same big grid thousands of times, and copying the grid across on every call would take most of the time. So a large input crosses once, and after that the tests only send a key for it.
+
+## The planner and scoring are one Rust library
+
+The review levels, planner and skill scores live in a Rust library that never touches the network or disk. It compiles to WebAssembly for the site and also powers a command-line tool that validates the problems, so both follow the same rules. The backend is a Cloudflare Worker, also in Rust, with D1 for storage. Your browser keeps its own copy of your history, so you can practice offline.
+
+## Company problem sets are counted from interview posts
+
+There are 285 sets. For the larger ones, a script collects public interview posts from 2024 on, and a problem only counts once two separate posts name it. Easy problems at Big Tech companies need four. Each file lists its sources at the top, and a set with thin evidence says so on the page, like "Estimate from 6 candidate reports (medium confidence)".

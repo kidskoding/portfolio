@@ -1,0 +1,44 @@
+---
+title: "spotify-cli"
+description: "uiuc cs 128 honors final project: a spotify cli built via rust CLI!. cs 128 honors fa '24 Hall of Fame Best Projects"
+category: project
+repo: https://github.com/kidskoding/spotify-cli
+language: "Rust"
+stack: ["clap", "rspotify", "Spotify API"]
+date: 2024-10-15
+event: "CS 128 Honors"
+placement: "Hall of Fame"
+result: "Fall 2024 Hall of Fame for best projects in CS 128 Honors"
+team:
+  - name: Surya Bhamidi
+  - name: Canchen Li
+    github: Leaves333
+---
+
+spotify-cli is a command-line tool for Spotify, written in Rust. You can play songs, check the queue, save songs to your library, follow artists and manage your playlists without leaving the terminal. It was our final project for CS 128 Honors at UIUC.
+
+```sh
+$ spotify status
+$ spotify play "song name"
+$ spotify playlist add "playlist name" "song name"
+```
+
+## Songs and artists are found by name
+
+Spotify's API works with IDs, which are 22 random letters and numbers, and nobody knows a song's ID. So every command that takes a song or artist searches for the name first and uses the top result. When you type `spotify play "song name"`, that's two requests: one to find the ID and one to play it. Playlists work differently. Searching all of Spotify for "gym" would find thousands of other people's playlists, so it goes through your own and looks for an exact name match.
+
+`clap` parses the commands and `rspotify` talks to the Spotify API. Each group of commands, like playlists or your library, has its own file.
+
+## Fixing the login after Spotify blocked localhost
+
+You log in once with `spotify auth`, which opens Spotify's login page and saves a token in `~/.config/spotify-cli`. Every other command reads that token, so you don't log in again each time. At first the commands only worked in a folder that had a token file, so if you logged in from one folder and ran a command from another, it failed. We moved it to one fixed place.
+
+Later on, Spotify stopped accepting `localhost` as a redirect address and the login broke. After you log in, Spotify sends your browser back to a small server on your own computer, and that address has to be one it allows. I fixed it by switching to `127.0.0.1`, which is the same computer written as a number.
+
+It's on crates.io as `spotify-cli-rs`, and there's a Homebrew tap for macOS.
+
+## Only accounts we add by hand can log in
+
+Our Spotify app is still in development mode, which allows up to 25 accounts that we pick ahead of time. You can read the code, but you probably can't log in with it. Playback commands also need Spotify Premium.
+
+Taking the top search result means a common song title can play the wrong song. Showing the top few results and letting you choose would fix that. And most failures, like losing your connection, crash with an error where a clear message would be better.

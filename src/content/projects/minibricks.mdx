@@ -1,13 +1,58 @@
 ---
-title: minibricks
+title: "minibricks"
 description: "databricks but lightweight, self-hosted, and free"
 category: project
 repo: https://github.com/kidskoding/minibricks
-language: Rust
-stack: []
+language: "Rust"
+stack: ["Delta Lake", "Leptos", "WebAssembly", "SQLite", "Docker"]
 date: 2026-09-01
+order: 2
+demo: https://minibricks-demo.anirudhkonidala.workers.dev
+result: "SQL, Delta tables, scheduled jobs and a web UI in one binary"
 ---
 
-databricks but lightweight, self-hosted, and free.
+minibricks is a small version of Databricks that runs on your laptop as one Rust binary. You get tables with real transactions, SQL over your files, scheduled jobs, and a web UI for all of it.
 
-Writeup coming. Source and progress live in the [repo](https://github.com/kidskoding/minibricks).
+![The minibricks SQL editor after running a query on sample taxi trips, with the table list on the left and results by city below](./screenshots/minibricks-editor.png)
+
+<p class="text-sm text-nvim-gray -mt-2 text-center">The SQL editor in the demo, which plays back recorded answers from sample data</p>
+
+You can query a CSV, Parquet or JSON file by its path, or save it as a table that stays between runs. DataFusion runs the SQL and delta-rs stores the tables in Delta Lake format, the same one Databricks uses. Delta keeps a numbered version of a table for every change, and minibricks uses those versions to undo a failed write.
+
+## Tables are named catalog.schema.table
+
+Names have three parts like they do in Databricks, so `trips` is really `main.default.trips`. The names live in a small SQLite database, and each table's data is in a folder that matches its name. When the UI lists your tables, it reads that database, so it doesn't have to open every Delta table to draw the sidebar.
+
+Dropping a table deletes the data first and the name second. If deleting the data fails, the table is still listed, and you can drop it again to finish the job. The other way around, a failure would leave files on disk that nothing points to.
+
+## Writers take turns with a lock that survives a crash
+
+The command line and the server can both write to the same tables, so two programs could try to change one at the same time. Every statement that changes something has to get two locks first. Inside one program, writers wait in a queue. Then the one at the front waits for a lock on a file, which other minibricks programs also wait for.
+
+The operating system owns that file lock and lets go of it when the file closes, even if the program holding it crashes. A crash can't leave the tables locked for good, and there's no leftover lock file to clean up by hand. A write is only planned once it has the lock, so it always sees what the last writer did.
+
+## A failed CREATE TABLE brings the old table back
+
+`CREATE TABLE ... AS` makes the table first and then fills it with the results of a query, and the query can fail halfway through. If the table was new, minibricks drops it. If it was replacing an old one, it restores the Delta version from just before.
+
+Before undoing anything, it checks that the table is still at the version this statement made. If someone has changed it since, it leaves the table alone and tells you, because undoing would throw away their change too.
+
+## Column types Delta can't store are converted
+
+A CSV can have timestamps in whole seconds, and a Parquet file can have unsigned integers, which are whole numbers that can't be negative. Delta has no type for either one. Without a conversion, you could query the file fine and then get an error when you saved it as a table. minibricks casts those columns to the nearest type that can hold every value.
+
+## A scheduled job never runs twice at once
+
+A job is SQL on a cron schedule. A job has to be claimed before it runs, and there's only one claim per job. If a run is still going when the next one is due, or when you press run by hand, the second one doesn't start.
+
+The scheduler sleeps for at most 10 seconds at a time. It could sleep until the next job is due, but then it wouldn't notice a job you just added from the command line. If a shutdown cuts a run off, that run is marked as failed and says why, so the history never shows a run that looks like it's still going.
+
+## The web UI ships inside the binary
+
+The UI is Rust too, written in Leptos and compiled to WebAssembly. The build puts those files inside the binary, so there's no Node build and nothing else to deploy. The Docker image is about 65 MB to download and also runs on arm64, including a 64-bit Raspberry Pi.
+
+The server needs a token to answer queries, and it opens the browser with a link that signs you in. The token goes after the `#` in that link. Browsers never send that part to a server, so it can't end up in a log. Query results are also cut off at a row limit, which keeps a stray `SELECT *` from filling up the server's memory.
+
+## UPDATE, DELETE and MERGE aren't supported yet
+
+You can create, replace, insert into and drop tables, but you can't change or remove single rows. A job that was due while the server was down gets skipped. minibricks is at v0.1.0, so expect rough edges.

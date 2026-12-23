@@ -1,7 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { Image } from 'astro:assets';
-import { getCollection, render } from 'astro:content';
+import { getCollection, getEntry, render } from 'astro:content';
 import { languageColor } from '../../data/language-colors';
 import { byProjectOrderThenDate } from '../../data/project-sort';
 import BlogLayout from '../../layouts/BlogLayout.astro';
@@ -33,60 +32,106 @@ export async function getStaticPaths() {
 
 const { project, prev, next } = Astro.props;
 const { Content } = await render(project);
-const { title, description, repo, language, stack, cover, event, placement, date } = project.data;
+const { title, description, repo, language, stack, event, placement, date, demo, post, result, team } = project.data;
+const postEntry = post && (await getEntry(post));
+const blogPost = postEntry && (import.meta.env.DEV || !postEntry.data.draft) ? postEntry : undefined;
+const author = {
+  name: 'Anirudh Konidala',
+  linkedin: 'https://www.linkedin.com/in/anirudh-konidala',
+  github: 'kidskoding',
+};
+const members = team ? [author, ...team] : [];
+const demoLabel = demo?.replace(/^https?:\/\//, '').replace(/\/$/, '');
 const dateLabel = date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', timeZone: 'UTC' });
 ---
 
-<BlogLayout
-  title={title}
-  description={description}
-  image={cover?.src}
-  backHref="/projects"
-  backLabel="Back to projects"
->
+<BlogLayout title={title} description={description} backHref="/projects" backLabel="Back to projects">
   <article class="overflow-hidden border border-border-subtle bg-bg-card" data-animate>
-    {cover && (
-      <Image
-        src={cover}
-        alt=""
-        widths={[800, 1400]}
-        sizes="(min-width: 896px) 896px, 100vw"
-        class="aspect-video w-full object-cover"
-        loading="eager"
-      />
-    )}
     <div class="min-w-0 p-5 sm:p-8">
       <header class="mb-8 min-w-0">
         <h1 class="break-words text-3xl font-bold tracking-tight text-nvim-green">{title}</h1>
         <p class="mt-2 break-words text-text-secondary">{description}</p>
-        <div class="mt-4 flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2 font-mono text-sm">
-          {language && (
-            <span class="inline-flex items-center gap-1.5 text-text-secondary">
-              <span
-                class="inline-block h-2.5 w-2.5 rounded-full"
-                style={`background-color: ${languageColor(language)}`}
-              />
-              {language}
-            </span>
+        <a
+          href={repo}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="mt-3 inline-block py-1 font-mono text-sm text-nvim-blue hover:text-nvim-aqua hover:underline"
+        >
+          view on github &rarr;
+        </a>
+        <dl class="project-facts mt-6 grid min-w-0 grid-cols-[max-content_minmax(0,1fr)] gap-x-4 gap-y-2 border-y border-border-subtle py-4 text-sm sm:gap-x-6">
+          {result && (
+            <>
+              <dt>result</dt>
+              <dd class="text-text-primary">{result}</dd>
+            </>
           )}
-          {event && <span class="text-nvim-orange">{event}</span>}
-          {placement && <span class="text-nvim-purple">{placement}</span>}
-          <time class="text-nvim-aqua" datetime={date.toISOString()}>
-            {dateLabel}
-          </time>
-          <a href={repo} target="_blank" rel="noopener noreferrer" class="break-all text-nvim-blue hover:underline">
-            view on github &rarr;
-          </a>
-        </div>
-        {stack.length > 0 && (
-          <div class="mt-4 flex flex-wrap gap-2">
+          {team && (
+            <>
+              <dt>team</dt>
+              <dd>
+                {members.map(({ name, linkedin, github }, i) => (
+                  <>
+                    {i > 0 && ', '}
+                    {linkedin ? <a href={linkedin}>{name}</a> : <span>{name}</span>}
+                    {github && (
+                      <>
+                        {' ('}
+                        <a href={`https://github.com/${github}`}>@{github}</a>)
+                      </>
+                    )}
+                  </>
+                ))}
+              </dd>
+            </>
+          )}
+          {event && (
+            <>
+              <dt>built for</dt>
+              <dd>
+                {event}
+                {placement && <span class="text-nvim-purple">, {placement}</span>}
+              </dd>
+            </>
+          )}
+          <dt>date</dt>
+          <dd>
+            <time datetime={date.toISOString()}>{dateLabel}</time>
+          </dd>
+          <dt>stack</dt>
+          <dd class="flex flex-wrap items-center gap-2">
+            {language && (
+              <span class="mr-1 flex items-center gap-1.5">
+                <span
+                  class="h-2.5 w-2.5 shrink-0 rounded-full"
+                  style={`background-color: ${languageColor(language)}`}
+                />
+                {language}
+              </span>
+            )}
             {stack.map((tag) => (
               <span class="border border-border-subtle bg-bg-secondary px-2 py-0.5 font-mono text-xs text-nvim-yellow">
                 {tag}
               </span>
             ))}
-          </div>
-        )}
+          </dd>
+          {demo && (
+            <>
+              <dt>live</dt>
+              <dd>
+                <a href={demo}>{demoLabel}</a>
+              </dd>
+            </>
+          )}
+          {blogPost && (
+            <>
+              <dt>blog</dt>
+              <dd>
+                <a href={`/blog/${blogPost.id}`}>{blogPost.data.title}</a>
+              </dd>
+            </>
+          )}
+        </dl>
       </header>
 
       <div class="blog-content min-w-0 break-words text-text-secondary [&_a]:break-words [&_a]:text-nvim-blue [&_a]:underline [&_a]:hover:text-nvim-aqua [&_blockquote]:my-4 [&_blockquote]:border-l-2 [&_blockquote]:border-nvim-pink [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:text-nvim-pink [&_code]:font-mono [&_code]:text-sm [&_:not(pre)>code]:text-nvim-green [&_strong]:text-nvim-purple [&_a_strong]:text-inherit [&_em]:text-nvim-purple [&_h2]:mb-3 [&_h2]:mt-8 [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:text-nvim-orange [&_h3]:mb-2 [&_h3]:mt-6 [&_h3]:text-lg [&_h3]:font-semibold [&_h3]:text-nvim-yellow [&_h4]:font-semibold [&_h4]:text-nvim-green [&_li::marker]:text-nvim-aqua [&_hr]:my-6 [&_hr]:border-t [&_hr]:border-border-subtle [&_img]:my-4 [&_img]:max-w-full [&_li]:mb-1 [&_li]:leading-relaxed [&_ol]:mb-4 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:mb-4 [&_p]:leading-relaxed [&_pre]:my-4 [&_pre]:overflow-x-auto [&_pre]:bg-bg-secondary [&_pre]:p-4 [&_pre]:text-sm [&_table]:my-6 [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_td]:border-b [&_td]:border-border-subtle [&_td]:px-3 [&_td]:py-2 [&_td]:text-text-secondary [&_th]:border-b [&_th]:border-border-subtle [&_th]:px-3 [&_th]:pb-2 [&_th]:text-left [&_th]:font-semibold [&_th]:text-text-primary [&_ul]:mb-4 [&_ul]:list-disc [&_ul]:pl-6">
@@ -123,3 +168,21 @@ const dateLabel = date.toLocaleDateString('en-US', { year: 'numeric', month: 'sh
     </div>
   </article>
 </BlogLayout>
+
+<style>
+  .project-facts dt {
+    color: var(--color-nvim-gray);
+  }
+  .project-facts dd {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: var(--color-text-secondary);
+  }
+  .project-facts a {
+    color: var(--color-nvim-blue);
+    text-decoration: underline;
+  }
+  .project-facts a:hover {
+    color: var(--color-nvim-aqua);
+  }
+</style>
