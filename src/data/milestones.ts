@@ -9,19 +9,12 @@ export interface Milestone {
 
 export const milestones: Milestone[] = [
   {
-    hash: '2f9c7a1',
-    type: 'feat(career)',
-    msg: 'incoming Ericsson cloud & integration engineering intern',
-    href: '/resume',
-    date: 'May 2027',
-    tag: 'HEAD',
-  },
-  {
     hash: '6e1b3d8',
     type: 'feat(career)',
     msg: 'product manager at VoiceOS (YC P25)',
     href: '/resume',
     date: 'Sep 2026',
+    tag: 'HEAD',
   },
   {
     hash: '5a7c2e9',
@@ -33,7 +26,7 @@ export const milestones: Milestone[] = [
   {
     hash: '8d4a6f2',
     type: 'feat(career)',
-    msg: 'accepted Brunswick SDE internship offer',
+    msg: 'joined Brunswick as a software development engineer',
     href: '/resume',
     date: 'Aug 2026',
   },

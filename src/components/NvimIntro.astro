@@ -1,7 +1,7 @@
 ---
 import { version } from '../../package.json';
 
-const github = 'https://github.com/kidskoding';
+const repo = 'https://github.com/kidskoding/portfolio';
 const linkedin = 'https://www.linkedin.com/in/anirudh-konidala';
 
 type Cell = { ch: string; pink: boolean };
@@ -51,17 +51,21 @@ const pad = (cmd: string) => ' '.repeat(cmdWidth - `:${cmd}<Enter>`.length);
     </div>
     <p class="line text-nvim-green">ANIRUDH KONIDALA v{version}</p>
     <div class="sep" aria-hidden="true"></div>
-    <p class="line">SDE intern @ Brunswick</p>
-    <p class="line">president of Agentic AI @ UIUC</p>
-    <p class="line">CS + Education @ UIUC, class of 2027</p>
+    <p class="line">SDE @ Brunswick and Student Fellow @ Databricks</p>
+    <div class="blank" aria-hidden="true"></div>
     <p class="line">
-      <a class="text-nvim-blue hover:text-nvim-aqua" href={github} target="_blank" rel="noopener noreferrer">
+      This portfolio is open source and freely distributable on{' '}
+      <a class="text-nvim-blue hover:text-nvim-aqua" href={repo} target="_blank" rel="noopener noreferrer">
         GitHub
       </a>
-      <span class="text-nvim-fg3">{' · '}</span>
+    </p>
+    <div class="blank" aria-hidden="true"></div>
+    <p class="line">
+      Let's connect on{' '}
       <a class="text-nvim-blue hover:text-nvim-aqua" href={linkedin} target="_blank" rel="noopener noreferrer">
         LinkedIn
       </a>
+      !
     </p>
     {groups.map((rows) => (
       <>
