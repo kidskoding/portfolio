@@ -8,28 +8,46 @@ export interface Milestone {
 
 export const milestones: Milestone[] = [
   {
+    hash: '2f9c7a1',
+    type: 'feat(career)',
+    msg: 'incoming Ericsson cloud & integration engineering intern',
+    date: 'May 2027',
+    tag: 'HEAD',
+  },
+  {
+    hash: '6e1b3d8',
+    type: 'feat(career)',
+    msg: 'product manager at VoiceOS (YC P25)',
+    date: 'Sep 2026',
+  },
+  {
+    hash: '5a7c2e9',
+    type: 'feat(clubs)',
+    msg: 'president of Agentic AI @ UIUC',
+    date: 'Aug 2026',
+  },
+  {
     hash: '8d4a6f2',
     type: 'feat(career)',
-    msg: 'accepted Brunswick SDE internship offer 🚤',
+    msg: 'accepted Brunswick SDE internship offer',
     date: 'Aug 2026',
-    tag: 'HEAD',
   },
   {
     hash: '4c8d1f7',
     type: 'feat(oss)',
-    msg: 'contributing to Epic Games lore - game dev VCS 🎮',
+    msg: 'contributing to Epic Games Lore, a VCS for game devs',
     date: 'Jun 2026',
   },
   {
     hash: '7b2e9c4',
     type: 'feat(fellowship)',
-    msg: 'joined Databricks student fellowship program 🧱',
+    msg: 'joined the Databricks student fellowship',
     date: 'May 2026',
   },
   {
     hash: 'a7f3d2e',
     type: 'feat(career)',
-    msg: 'accepted T-Mobile SWE internship offer 👚',
+    msg: 'accepted T-Mobile SWE internship offer',
     date: 'Apr 2026',
   },
   {
@@ -41,25 +59,25 @@ export const milestones: Milestone[] = [
   {
     hash: 'c4d8f12',
     type: 'feat(oss)',
-    msg: 'contributing to Microsoft OSS - Rust & automation',
+    msg: 'contributing to Microsoft OSS: Rust and automation',
     date: 'Mar 2026',
   },
   {
     hash: 'd2a9b67',
     type: 'feat(clubs)',
-    msg: 'member of technical staff - agentic AI @ UIUC',
+    msg: 'member of technical staff at Agentic AI @ UIUC',
     date: 'Feb 2026',
   },
   {
     hash: 'e5c3f89',
     type: 'feat(career)',
-    msg: 'interned at sapience - google cloud AI & data engineering',
+    msg: 'interned at Sapience: Google Cloud AI and data engineering',
     date: 'Jun 2025',
   },
   {
     hash: 'f1b7e34',
     type: 'feat(clubs)',
-    msg: 'joined Illini VEX Robotics - AI/ML R&D',
+    msg: 'joined Illini VEX Robotics: AI/ML R&D',
     date: 'Aug 2024',
   },
   {
@@ -71,7 +89,7 @@ export const milestones: Milestone[] = [
   {
     hash: '3f8a5b6',
     type: 'feat(startup)',
-    msg: 'founded KidsKoding - 1,000+ students taught',
+    msg: 'founded KidsKoding, 1,000+ students taught',
     date: 'Sep 2018',
   },
 ];

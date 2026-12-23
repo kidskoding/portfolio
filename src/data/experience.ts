@@ -56,12 +56,12 @@ export const experiences: Experience[] = [
     duration: calculateDuration('May 2027', 'Aug 2027'),
     roles: [
       {
-        title: 'cloud and integration engineering intern',
+        title: 'Cloud and Integration Engineering Intern',
         employmentType: 'Internship',
         startDate: 'May 2027',
         endDate: 'Aug 2027',
         duration: calculateDuration('May 2027', 'Aug 2027'),
-        description: ['summer 2027 | core networks infrastructure 🗼📶'],
+        description: ['Incoming for summer 2027 on the core networks infrastructure team'],
         skills: ['Kubernetes', 'Linux', 'Amazon Web Services', 'EKS', 'TCP/IP'],
       },
     ],
@@ -75,12 +75,12 @@ export const experiences: Experience[] = [
     duration: calculateDuration('May 2026', 'Present'),
     roles: [
       {
-        title: 'student fellowship',
+        title: 'Student Fellow',
         startDate: 'May 2026',
         endDate: 'Present',
         duration: calculateDuration('May 2026', 'Present'),
         description: [
-          'building practical and scalable Databricks solutions with mentor guidance, while deepening technical expertise and organizing campus hackathons and events in collaboration with Databricks!!',
+          'Building Databricks solutions with mentor guidance and organizing campus hackathons and events with Databricks',
         ],
         skills: ['Azure Databricks', 'Databricks', 'Business Intelligence (BI)', 'Data Engineering'],
       },
@@ -96,23 +96,14 @@ export const experiences: Experience[] = [
     duration: calculateDuration('Aug 2026', 'Present'),
     roles: [
       {
-        title: 'software development engineering intern',
-        employmentType: 'Internship',
-        startDate: 'Nov 2026',
-        endDate: 'Present',
-        duration: calculateDuration('Nov 2026', 'Present'),
-        description: ['spring 2027 | via uiuc research park, boating intelligence design lab 🚤'],
-        skills: [],
-      },
-      {
-        title: 'software development engineering intern',
+        title: 'Software Development Engineering Intern',
         employmentType: 'Internship',
         startDate: 'Aug 2026',
         endDate: 'Present',
         duration: calculateDuration('Aug 2026', 'Present'),
         description: [
-          'fall 2026 | via uiuc research park, boating intelligence design lab 🚤',
-          'full stack development across various boating intelligence applications, enabling an ACES (autonomous, connected, electrified, and shared) strategy',
+          'Boating Intelligence Design Lab at the UIUC Research Park, fall 2026 and spring 2027',
+          'Full-stack development across boating intelligence apps that support the ACES (autonomous, connected, electrified, and shared) strategy',
         ],
         skills: [
           'Cloudflare Workers',
@@ -139,12 +130,12 @@ export const experiences: Experience[] = [
     duration: calculateDuration('May 2026', 'Aug 2026'),
     roles: [
       {
-        title: 'software engineering intern',
+        title: 'Software Engineering Intern',
         employmentType: 'Internship',
         startDate: 'May 2026',
         endDate: 'Aug 2026',
         duration: calculateDuration('May 2026', 'Aug 2026'),
-        description: ['summer 2026 | servicenow itsm team; ai agents and ai governance within servicenow as a PaaS 📱'],
+        description: ['Worked on AI agents and AI governance in ServiceNow on the ITSM team'],
         skills: ['ServiceNow', 'Atlassian Suite', 'Agentic AI Development', 'Claude', 'Claude Cowork', 'Claude Code'],
       },
     ],
@@ -159,22 +150,22 @@ export const experiences: Experience[] = [
     duration: calculateDuration('Feb 2026', 'Present'),
     roles: [
       {
-        title: 'president',
+        title: 'President',
         startDate: 'Aug 2026',
         endDate: 'Present',
         duration: calculateDuration('Aug 2026', 'Present'),
         description: [
-          'leading the biggest ai student organization on uiuc campus | fostering ai fluency by mimicking the build night / build sesh experience from the sf/bay to uiuc',
+          'Leading the largest AI student organization at UIUC and bringing the Bay Area build-night format to campus',
         ],
         skills: [],
       },
       {
-        title: 'member of technical staff',
+        title: 'Member of Technical Staff',
         startDate: 'Feb 2026',
         endDate: 'Aug 2026',
         duration: calculateDuration('Feb 2026', 'Aug 2026'),
         description: [
-          'actively building a community that involves 200+ UIUC students building impactful AI agents that solve real world business problems via coding agents',
+          'Helped build a community of 200+ UIUC students who build AI agents for real business problems with coding agents',
         ],
         skills: [
           'Cursor',
@@ -204,14 +195,13 @@ export const experiences: Experience[] = [
     duration: calculateDuration('Sep 2026', 'Present'),
     roles: [
       {
-        title: 'product manager',
+        title: 'Product Manager',
         startDate: 'Sep 2026',
         endDate: 'Present',
         duration: calculateDuration('Sep 2026', 'Present'),
         description: [
-          'contract position via agentic ai @ uiuc | leading an engineering team within agentic ai @ uiuc',
-          'driving voice productivity for operating systems',
-          'aligning with an engineering team on product requirements and product design regarding various MCP integrations for VoiceOS (i.e Doordash, TikTok, GitHub, Microsoft Suite, Salesforce etc.)',
+          'Contract role through Agentic AI @ UIUC, leading an engineering team from the club',
+          'Setting product requirements and design with engineering for VoiceOS MCP integrations, including DoorDash, TikTok, GitHub, Microsoft Office, and Salesforce',
         ],
         skills: ['Model Context Protocol (MCP)'],
       },
@@ -226,11 +216,11 @@ export const experiences: Experience[] = [
     duration: calculateDuration('May 2026', 'Present'),
     roles: [
       {
-        title: 'oss developer',
+        title: 'Open Source Developer',
         startDate: 'May 2026',
         endDate: 'Present',
         duration: calculateDuration('May 2026', 'Present'),
-        description: ['lore: an open source version control system designed for game developers'],
+        description: ['Contributing to Lore, an open source version control system for game developers'],
         skills: ['Rust', 'GitHub', 'Git', 'CI/CD', 'Version Control'],
       },
     ],
@@ -245,14 +235,14 @@ export const experiences: Experience[] = [
     duration: calculateDuration('Jun 2025', 'Aug 2025'),
     roles: [
       {
-        title: 'google cloud ai & data intern',
+        title: 'Google Cloud AI & Data Intern',
         employmentType: 'Internship',
         startDate: 'Jun 2025',
         endDate: 'Aug 2025',
         duration: calculateDuration('Jun 2025', 'Aug 2025'),
         description: [
-          'summer 2025 | interned at client IAA (Insurance Auto Auctions) on the data science & data engineering team 🚗',
-          'google gemini and python extract important data from automobile registration documents → transform into structured JSON → load into Azure Blob Storage',
+          'Placed with client IAA (Insurance Auto Auctions) on the data science and data engineering team',
+          'Built a pipeline that uses Gemini and Python to extract data from vehicle registration documents into structured JSON and load it into Azure Blob Storage',
         ],
         skills: [
           'Google Cloud Platform',
@@ -276,12 +266,12 @@ export const experiences: Experience[] = [
     duration: calculateDuration('Aug 2024', 'May 2025'),
     roles: [
       {
-        title: 'vex software - ai & ml research and development',
+        title: 'AI & ML Research and Development',
         startDate: 'Aug 2024',
         endDate: 'May 2025',
         duration: calculateDuration('Aug 2024', 'May 2025'),
         description: [
-          "ai/ml research & development - built and optimized reinforcement learning models using PyTorch, OpenAI Gym, and Unity's MLAgents framework for simulated environments",
+          "Built and tuned reinforcement learning models with PyTorch, OpenAI Gym, and Unity's ML-Agents for simulated robot environments",
         ],
         skills: ['C#', 'Unity', '.NET', 'Python', 'Artificial Intelligence (AI)', 'Machine Learning'],
       },
@@ -296,11 +286,11 @@ export const experiences: Experience[] = [
     duration: calculateDuration('Sep 2018', 'Aug 2023'),
     roles: [
       {
-        title: 'founder',
+        title: 'Founder',
         startDate: 'Sep 2018',
         endDate: 'Aug 2023',
         duration: calculateDuration('Sep 2018', 'Aug 2023'),
-        description: ['founded and scaled an edtech platform teaching coding to 1,000+ students'],
+        description: ['Founded and grew an edtech platform that taught coding to 1,000+ students'],
         skills: ['Cursor', 'Claude Code', 'Astro', 'Tailwind CSS', 'Go', 'MongoDB', 'Node.js'],
       },
     ],
