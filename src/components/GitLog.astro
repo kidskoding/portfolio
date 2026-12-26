@@ -1,17 +1,19 @@
 ---
 import { milestones, commitTypeColor } from '../data/milestones';
+
+const recent = milestones.slice(0, 5);
 ---
 
 <section>
   <p class="text-xs font-mono mb-4 git-log-title">
-    <span class="git-log-prompt">$</span> git log --oneline --all
+    <span class="git-log-prompt">$</span> git log --oneline -5
   </p>
   <div class="commit-list">
-    {milestones.map((m, i) => (
+    {recent.map((m, i) => (
       <div class="commit-row">
         <div class="commit-spine">
           <div class:list={['commit-dot', i === 0 ? 'dot-head' : 'dot-past']}></div>
-          {i < milestones.length - 1 && <div class="commit-line"></div>}
+          {i < recent.length - 1 && <div class="commit-line"></div>}
         </div>
         <div class="commit-body">
           <div class="commit-msg-row">

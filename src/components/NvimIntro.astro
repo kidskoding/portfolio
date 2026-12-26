@@ -2,7 +2,6 @@
 import { version } from '../../package.json';
 
 const repo = 'https://github.com/kidskoding/portfolio';
-const linkedin = 'https://www.linkedin.com/in/anirudh-konidala';
 
 type Cell = { ch: string; pink: boolean };
 const cells = (row: string, pinkCount: number): Cell[] => [...row].map((ch, i) => ({ ch, pink: i < pinkCount }));
@@ -10,10 +9,9 @@ const logo = [cells('│ ╲ ││', 1), cells('││╲╲││', 2), cells(
 
 const groups = [
   [
+    { cmd: 'e index.astro', desc: 'to meet me' },
     { cmd: 'e resume.astro', desc: 'for my resume' },
     { cmd: 'e projects.astro', desc: "for what I've built" },
-    { cmd: 'e about.astro', desc: 'to meet me' },
-    { cmd: 'e index.astro', desc: 'for the home page' },
     { cmd: 'Telescope', desc: 'to find anything' },
     { cmd: 'help', desc: 'for keys' },
   ],
@@ -51,21 +49,13 @@ const pad = (cmd: string) => ' '.repeat(cmdWidth - `:${cmd}<Enter>`.length);
     </div>
     <p class="line text-nvim-green">ANIRUDH KONIDALA v{version}</p>
     <div class="sep" aria-hidden="true"></div>
-    <p class="line">SDE @ Brunswick and Student Fellow @ Databricks</p>
-    <div class="blank" aria-hidden="true"></div>
     <p class="line">
-      This portfolio is open source and freely distributable on{' '}
+      This portfolio is open source and freely distributable
+      <br />
+      on{' '}
       <a class="text-nvim-blue hover:text-nvim-aqua" href={repo} target="_blank" rel="noopener noreferrer">
         GitHub
       </a>
-    </p>
-    <div class="blank" aria-hidden="true"></div>
-    <p class="line">
-      Let's connect on{' '}
-      <a class="text-nvim-blue hover:text-nvim-aqua" href={linkedin} target="_blank" rel="noopener noreferrer">
-        LinkedIn
-      </a>
-      !
     </p>
     {groups.map((rows) => (
       <>

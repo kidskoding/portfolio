@@ -1,17 +1,17 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import GitLog from '../components/GitLog.astro';
 import NvimIntro from '../components/NvimIntro.astro';
 import IntroGate from '../components/islands/IntroGate';
 import ProjectCard from '../components/ProjectCard.astro';
 import { featuredProjects } from '../data/project-sort';
 import anirudhProfileImg from '../assets/anirudh.jpeg';
+import anirudhDatabricksImg from '../assets/anirudh-databricks.jpeg';
 import { getCollection } from 'astro:content';
 
 const visible = ({ data }: { data: { draft?: boolean } }) => import.meta.env.DEV || !data.draft;
 const featured = featuredProjects(await getCollection('projects', visible), 2);
 const [latestPost] = (await getCollection('blog', visible)).sort(
-  (a, b) => Number(b.data.pinned) - Number(a.data.pinned) || b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
 );
 ---
 
@@ -42,16 +42,13 @@ const [latestPost] = (await getCollection('blog', visible)).sort(
           class="w-28 h-28 rounded-none object-cover ring-2 ring-accent/20 shrink-0"
         />
         <div class="text-center sm:text-left">
-          <h1 class="text-4xl md:text-5xl font-bold tracking-tight gradient-text">Anirudh Konidala</h1>
-          <p class="text-text-primary mt-3">
-            <span class="block sm:inline">SDE @ Brunswick</span>
+          <h1 class="text-4xl md:text-5xl font-bold tracking-tight leading-tight gradient-text">Anirudh Konidala</h1>
+          <p class="text-text-secondary mt-1">
+            <span class="block sm:inline-block">sde @ brunswick</span>
             <span class="hidden sm:inline">{' · '}</span>
-            <span class="block sm:inline">President of Agentic AI @ UIUC</span>
-          </p>
-          <p class="text-text-secondary mt-1 text-sm">
-            <span class="block sm:inline">CS + Education @ UIUC, Class of 2027</span>
+            <span class="block sm:inline-block">fellow @ databricks</span>
             <span class="hidden sm:inline">{' · '}</span>
-            <span class="block sm:inline">Building AI agents</span>
+            <span class="block sm:inline-block">leading agentic ai @ uiuc</span>
           </p>
         </div>
       </div>
@@ -70,14 +67,89 @@ const [latestPost] = (await getCollection('blog', visible)).sort(
         </div>
       </section>
 
+      <section class="mt-10 border border-border-subtle bg-bg-card flex flex-col sm:flex-row" data-animate>
+        <div class="relative aspect-[3/4] sm:aspect-auto sm:w-[22rem] shrink-0">
+          <img
+            src={anirudhDatabricksImg.src}
+            alt="Anirudh at Databricks"
+            class="absolute inset-0 w-full h-full object-cover"
+          />
+        </div>
+        <div class="flex-1 min-w-0 p-8">
+          <h2 class="text-lg font-semibold text-nvim-green">What I do</h2>
+          <p class="text-text-secondary mt-3 leading-relaxed">
+            I'm a software development engineer at{' '}
+            <a
+              class="font-bold text-nvim-blue hover:text-nvim-aqua underline underline-offset-4"
+              href="https://www.brunswick.com"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Brunswick Corporation
+            </a>
+            , where I build full stack apps that give boaters a smarter, more connected time on the water. On campus,
+            I'm the president of <b class="text-nvim-purple">Agentic AI @ UIUC</b>, the university's biggest AI club,
+            where 400+ students build and ship AI agents for clients, including startups backed by a16z and YC. We also
+            collaborate with AI labs like <b class="text-text-primary">ElevenLabs</b> and{' '}
+            <b class="text-nvim-orange">Replit</b> to host SF-style build nights on campus.
+          </p>
+        </div>
+      </section>
+
+      <section class="mt-10 border border-border-subtle bg-bg-card p-8" data-animate>
+        <h2 class="text-lg font-semibold text-nvim-green">What I'm into</h2>
+        <p class="text-text-secondary mt-3 leading-relaxed">
+          I'm into <b class="text-nvim-purple">AI agents</b>. I enjoy giving them real jobs, like{' '}
+          <a class="text-nvim-blue hover:text-nvim-aqua underline underline-offset-4" href="/projects/music-ai-agent">
+            picking the next song on Spotify
+          </a>
+          , and working out what the agent should decide on its own and what the code should check.
+        </p>
+        <p class="text-text-secondary mt-3 leading-relaxed">
+          I'm also really into <b class="text-nvim-purple">data engineering</b>, because the entire world runs on data,
+          from the bus times on your phone to the loans a bank approves. I enjoy using{' '}
+          <b class="text-nvim-purple">Databricks</b>, <b class="text-nvim-purple">Spark</b> and{' '}
+          <b class="text-nvim-purple">dbt</b> to turn messy raw data into something useful, and I've built data
+          pipelines on both{' '}
+          <a class="text-nvim-blue hover:text-nvim-aqua underline underline-offset-4" href="/projects/candyops">
+            Databricks
+          </a>{' '}
+          and{' '}
+          <a
+            class="text-nvim-blue hover:text-nvim-aqua underline underline-offset-4"
+            href="/projects/aws-f1-data-pipeline"
+          >
+            AWS
+          </a>{' '}
+          to solve real-world problems for businesses and everyday people.
+        </p>
+        <p class="text-text-secondary mt-3 leading-relaxed">
+          Outside of work, I'm usually tinkering with my{' '}
+          <a
+            class="font-bold text-nvim-blue hover:text-nvim-aqua underline underline-offset-4"
+            href="https://github.com/kidskoding/nixos-config"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            NixOS configuration
+          </a>{' '}
+          or writing on{' '}
+          <a class="text-nvim-blue hover:text-nvim-aqua underline underline-offset-4" href="/blog">
+            my blog
+          </a>
+          . When I step away from the computer, I play <b class="text-nvim-purple">billiards</b> and{' '}
+          <b class="text-nvim-purple">tabletop games</b> like <b class="text-nvim-purple">Magic: The Gathering</b> and{' '}
+          <b class="text-nvim-purple">Dungeons & Dragons</b>. I also love video games like{' '}
+          <b class="text-nvim-purple">Hollow Knight</b> and <b class="text-nvim-purple">The Legend of Zelda</b> series.
+        </p>
+      </section>
+
       {latestPost && (
         <section class="mt-10">
           <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1" data-animate>
-            <h2 class="text-xl font-semibold text-nvim-green">
-              {latestPost.data.pinned ? 'Pinned post' : 'Latest post'}
-            </h2>
+            <h2 class="text-xl font-semibold text-nvim-green">Latest blog post</h2>
             <a class="whitespace-nowrap text-sm text-nvim-blue hover:text-nvim-aqua" href="/blog">
-              :e blog/index.mdx -&gt;
+              :e blog-posts/index.astro -&gt;
             </a>
           </div>
           <a
@@ -110,9 +182,12 @@ const [latestPost] = (await getCollection('blog', visible)).sort(
         </section>
       )}
 
-      <div class="mt-10 border border-border-subtle bg-bg-card p-6" data-animate>
-        <GitLog />
-      </div>
+      <p class="mt-10 text-center text-text-secondary" data-animate>
+        Open to collaborating on AI agents.{' '}
+        <a class="text-nvim-blue hover:text-nvim-aqua underline underline-offset-4" href="/contact">
+          Get in touch
+        </a>
+      </p>
     </div>
   </main>
 </Layout>

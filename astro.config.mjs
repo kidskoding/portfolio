@@ -35,6 +35,7 @@ export default defineConfig({
   redirects: {
     '/blog/vscode-to-neovim': '/blog/why-i-use-neovim-with-ai',
     '/license': '/credits',
+    '/about': '/',
     '/experience': '/resume',
     '/projects/anikonistack': '/projects/dotagents',
   },

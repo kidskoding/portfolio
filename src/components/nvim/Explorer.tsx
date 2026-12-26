@@ -97,7 +97,7 @@ export default function Explorer(props: Props) {
             <For each={props.files}>{(buf) => file(buf.path, buf.file, buf.icon, 2)}</For>
             {folderToggle('blog-posts', 'blog-posts', blogOpen, toggleBlog)}
             <div data-tree-group="blog-posts" hidden={!blogOpen()}>
-              {file(props.blogIndex.path, props.blogIndex.file, 'mdx', 3)}
+              {file(props.blogIndex.path, props.blogIndex.file, 'astro', 3)}
               <For each={props.posts}>{(id) => file(`/blog/${id}`, `${id}.mdx`, 'mdx', 3)}</For>
             </div>
             {folderToggle('projects', 'projects', projectsOpen, toggleProjects)}
