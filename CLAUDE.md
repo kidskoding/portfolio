@@ -85,7 +85,7 @@ LICENSE-CONTENT       # CC BY 4.0 legal code, for blog posts and project write-u
 ## Key Conventions
 
 ### Adding work experience
-Edit `src/data/experience.ts`. Resume copy uses normal resume capitalization: title case role titles, bullets that start with a capital, brand names cased properly (GitLog milestones stay lowercase, like commit messages). Each entry has a `company`, `companyLogo`, date range, and one or more `roles`. Duration is auto-calculated via `calculateDuration()`. A company with 2+ roles stacks them on a gray dot timeline.
+Edit `src/data/experience.ts`. Resume copy is lowercase on purpose: role titles and the first word of every bullet are lowercase, like the GitLog milestones; don't title-case them. Company names, section headings, employment types, dates and skills keep their normal casing. Each entry has a `company`, `companyLogo`, date range, and one or more `roles`. Duration is auto-calculated via `calculateDuration()`. A company with 2+ roles stacks them on a gray dot timeline.
 
 ### Adding education
 Edit `src/data/education.ts`. `startDate` is optional — if omitted, the card shows only `endDate`.
