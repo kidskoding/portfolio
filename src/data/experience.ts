@@ -61,7 +61,7 @@ export const experiences: Experience[] = [
         startDate: 'May 2027',
         endDate: 'Aug 2027',
         duration: calculateDuration('May 2027', 'Aug 2027'),
-        description: ['summer 2027 | core networks infrastructure 🗼📶'],
+        description: ['summer 2027 | 5G core networks infrastructure 🗼📶'],
         skills: ['Kubernetes', 'Linux', 'Amazon Web Services', 'EKS', 'TCP/IP'],
       },
     ],
