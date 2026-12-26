@@ -101,8 +101,7 @@ export const experiences: Experience[] = [
         endDate: 'Present',
         duration: calculateDuration('Aug 2026', 'Present'),
         description: [
-          'spring 2027 | via uiuc research park, boating intelligence design lab 🚤',
-          'fall 2026 | via uiuc research park, boating intelligence design lab 🚤',
+          'fall 2026 + spring 2027 | via uiuc research park, boating intelligence design lab 🚤',
           'full stack development across various boating intelligence applications, enabling an ACES (autonomous, connected, electrified, and shared) strategy',
         ],
         skills: [
