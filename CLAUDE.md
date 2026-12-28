@@ -134,7 +134,7 @@ Tailwind CSS v4. Design tokens (colors, spacing) are defined as CSS variables in
 - `/add-project` skill — fetches GitHub repo metadata and scaffolds `src/content/projects/<slug>.mdx`
 - `/add-role` skill — adds a new role to an existing company entry in `src/data/experience.ts`
 - `/blog-post` skill — technical editor for developer posts: extract → thesis candidates → narrative → visual plan → draft → edit, plus critique mode, DEV.to import, and news analysis. Portfolio specifics (frontmatter, build check, rendering limits) are in its `portfolio.md`
-- `/update-claude-md` skill — audits and updates CLAUDE.md when project structure or conventions change; auto-triggered on every prompt via hook
+- `/update-claude-md` skill — audits and updates CLAUDE.md when project structure or conventions change
 - `/commit`, `/modular-commits`, `/creating-pull-requests`, `/diagnosing-bugs`, `/frontend-design` — general workflow skills
 
-`blog-post`, `update-claude-md` and the general workflow skills are copies of global skills from `~/anikonistack/skills/` (frontend-design from the Anthropic plugin), kept in `.claude/cloud-skills/` for Claude Code cloud sessions, which clone the repo and have no `~/.claude`. A `SessionStart` hook in `.claude/settings.json` copies them into `~/.claude/skills/` only when `CLAUDE_CODE_REMOTE=true`; they stay out of `.claude/skills/` so local sessions don't list each skill twice. They are real files, not symlinks: a symlink to a home path is dangling in the clone. When the global copy changes, re-copy it with `cp -rL ~/.claude/skills/<name> .claude/cloud-skills/`.
+The three `add-*` skills live in `.claude/skills/`; `.agents/skills` is a symlink to that folder, so other agents read the same files. The rest are global skills installed by [dotagents](https://github.com/kidskoding/dotagents), so don't copy them into this repo. Cloud sessions get them when the environment's setup script runs `~/dotagents/cloud-setup.sh`.
