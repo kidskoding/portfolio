@@ -56,7 +56,7 @@ export const experiences: Experience[] = [
     duration: calculateDuration('May 2027', 'Aug 2027'),
     roles: [
       {
-        title: 'cloud and integration engineering intern',
+        title: 'cloud engineering intern',
         employmentType: 'Internship',
         startDate: 'May 2027',
         endDate: 'Aug 2027',
