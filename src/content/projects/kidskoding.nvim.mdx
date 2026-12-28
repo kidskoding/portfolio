@@ -1,0 +1,38 @@
+---
+title: "kidskoding.nvim"
+description: "a minimalist neovim config that never settles for less 💎"
+category: project
+repo: https://github.com/kidskoding/kidskoding.nvim
+language: "Lua"
+stack: ["Neovim", "Lua", "Nix", "Claude Code"]
+date: 2026-09-23
+order: 9
+---
+
+kidskoding.nvim is my own Neovim config. It's written from scratch in Lua, without a starter distribution underneath, and themed in catppuccin macchiato. If you haven't used Neovim before, [nvimforge](/projects/nvimforge) is the setup I made for that.
+
+![kidskoding.nvim with the file explorer on the left, three open tabs along the top, and snacks.lua in the editor](./screenshots/kidskoding-nvim-editor.png)
+
+<p class="text-sm text-nvim-gray -mt-2 text-center">kidskoding.nvim editing its own config</p>
+
+Each part of the editor has a small file: one for completion, one for git, one for Rust, one for the look. Most are under 50 lines.
+
+## Nix installs the plugins, so there's no plugin manager
+
+Most Neovim configs include a plugin manager that downloads plugins the first time you open the editor. Here, one file lists 42 plugins by name, and they come from nixpkgs along with the language servers and formatters. The config is part of my [NixOS setup](/projects/nixos-config), so a new laptop gets the editor and everything it needs in the same build.
+
+The first two lines of the config stop Neovim from loading Lua files out of whatever folder it was opened in. Without them, a project with a file of the same name as a plugin could be loaded in the plugin's place.
+
+## 40 language servers are turned on from one list
+
+They use Neovim's built-in language support, so most languages are a single line with no settings. Rust has its own plugin, which checks code with clippy and can run or explain things from the editor. An error shows up under the line my cursor is on, and the rest stay out of the way until I move to them.
+
+Tests for Rust, Python, Go and Zig run from the same few keys. There's a database browser too, and SQL files complete real table and column names from the database I'm connected to.
+
+## Claude Code runs in a side panel
+
+I can send it the lines I've selected, and accept or reject its edits as a diff without leaving Neovim. A second panel runs other agents' command-line tools the same way. AI suggestions while I type are turned off.
+
+## What's missing
+
+A debugger plugin is installed, but I haven't set up any shortcuts for it. Using the config without Nix also takes some work, since you have to install the plugins, language servers and formatters yourself.
