@@ -212,14 +212,14 @@ export const experiences: Experience[] = [
     company: 'Epic Games',
     companyLogo: epicGamesLogoIcon.src,
     startDate: 'May 2026',
-    endDate: 'Present',
-    duration: calculateDuration('May 2026', 'Present'),
+    endDate: 'Dec 2026',
+    duration: calculateDuration('May 2026', 'Dec 2026'),
     roles: [
       {
         title: 'oss developer',
         startDate: 'May 2026',
-        endDate: 'Present',
-        duration: calculateDuration('May 2026', 'Present'),
+        endDate: 'Dec 2026',
+        duration: calculateDuration('May 2026', 'Dec 2026'),
         description: ['lore: an open source version control system designed for game developers'],
         skills: ['Rust', 'GitHub', 'Git', 'CI/CD', 'Version Control'],
       },
