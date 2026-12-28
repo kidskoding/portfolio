@@ -67,26 +67,6 @@ export const experiences: Experience[] = [
     ],
   },
   {
-    id: '9',
-    company: 'Databricks',
-    companyLogo: databricksLogoIcon.src,
-    startDate: 'May 2026',
-    endDate: 'Present',
-    duration: calculateDuration('May 2026', 'Present'),
-    roles: [
-      {
-        title: 'student fellowship',
-        startDate: 'May 2026',
-        endDate: 'Present',
-        duration: calculateDuration('May 2026', 'Present'),
-        description: [
-          'building practical and scalable Databricks solutions with mentor guidance, while deepening technical expertise and organizing campus hackathons and events in collaboration with Databricks!!',
-        ],
-        skills: ['Azure Databricks', 'Databricks', 'Business Intelligence (BI)', 'Data Engineering'],
-      },
-    ],
-  },
-  {
     id: '11',
     company: 'Brunswick Corporation',
     companyLogo: brunswickLogoIcon.src,
@@ -181,6 +161,26 @@ export const experiences: Experience[] = [
           'MCP',
           'Pinecone',
         ],
+      },
+    ],
+  },
+  {
+    id: '9',
+    company: 'Databricks',
+    companyLogo: databricksLogoIcon.src,
+    startDate: 'May 2026',
+    endDate: 'Present',
+    duration: calculateDuration('May 2026', 'Present'),
+    roles: [
+      {
+        title: 'student fellowship',
+        startDate: 'May 2026',
+        endDate: 'Present',
+        duration: calculateDuration('May 2026', 'Present'),
+        description: [
+          'building practical and scalable Databricks solutions with mentor guidance, while deepening technical expertise and organizing campus hackathons and events in collaboration with Databricks!!',
+        ],
+        skills: ['Azure Databricks', 'Databricks', 'Business Intelligence (BI)', 'Data Engineering'],
       },
     ],
   },
