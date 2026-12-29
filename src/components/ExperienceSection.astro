@@ -3,20 +3,89 @@ import { experiences } from '../data/experience';
 import { educations } from '../data/education';
 import ExperienceCard from './ExperienceCard.astro';
 import EducationCard from './EducationCard.astro';
+import RoleMedia from './RoleMedia.astro';
+import IssuerLogo from './IssuerLogo.astro';
+import illiniLogo from '../assets/illini-logo.png';
+import { resumeSkillGroups } from '../data/skills';
+import { certificates } from '../data/certificates';
+import { isRepoOnly } from '../data/project-sort';
+import { skillIcons } from '../lib/skill-icons';
+import { getCollection } from 'astro:content';
+
+const certLink = (id: string, label: string) => ({ label, href: certificates.find((c) => c.id === id)!.files[0].href });
+const certificateLines = [
+  {
+    lead: 'Certified in',
+    certs: [
+      certLink('claude-code', 'Claude Code'),
+      certLink('anthropic-ai-fluency', 'AI Fluency'),
+      certLink('anthropic-claude-101', 'Claude 101'),
+    ],
+    tail: 'by Anthropic',
+    issuer: 'Anthropic',
+  },
+  {
+    lead: 'Certified in',
+    certs: [certLink('snowflake-data-engineering', 'Data Engineering')],
+    tail: 'with Snowflake',
+    issuer: 'Snowflake',
+  },
+  {
+    lead: 'Certified in',
+    certs: [certLink('databricks-ai-agents', 'AI Agent Fundamentals')],
+    tail: 'by Databricks',
+    issuer: 'Databricks',
+  },
+];
+const datathonLinks = [
+  { label: 'blog post', href: '/blog/uiuc-datathon-2026' },
+  { label: 'slides (pdf)', href: '/blog/uiuc-datathon-2026/slides.pdf' },
+  { label: 'github', href: 'https://github.com/kidskoding/uiuc-datathon-2026' },
+];
+
+const projectSummaries: Record<string, string> = {
+  myleet:
+    'a personalized LeetCode practice website that remembers how every attempt went and uses that to pick what you practice next, built with **TypeScript** and running **Python** in the browser with **Pyodide**',
+  candyops:
+    'works out which Halloween candy to buy when a kid has a food allergy, using a **Databricks** pipeline with **Spark** and **dbt**',
+  'systems-from-scratch':
+    'practicing data structures and algorithms by building real tools from scratch, starting with a job scheduler in **Go**',
+};
+
+const projectPosts: Record<string, { url: string; title: string; description: string; image: string }> = {
+  myleet: {
+    url: 'https://myleet.dev',
+    title: 'myleet · Personalized LeetCode prep',
+    description: 'try it live',
+    image: 'https://myleet.dev/og/default.png',
+  },
+  candyops: {
+    url: '/blog/halloween-candy-food-allergies',
+    title: 'Which Popular Halloween Candies Can Kids With Food Allergies Eat?',
+    description: 'blog post',
+    image: '/blog/halloween-candy-food-allergies-cover.jpg',
+  },
+};
 
 const visibleExperiences = experiences.filter((exp) => !exp.hidden);
+const resumeProjectIds = ['myleet', 'candyops', 'systems-from-scratch'];
+const allProjects = await getCollection('projects', ({ data }) => import.meta.env.DEV || !data.draft);
+const projects = resumeProjectIds.map((id) => allProjects.find((project) => project.id === id)!);
+const icons = skillIcons(
+  (color) => `--brand: ${color === '#FFFFFF' ? 'var(--color-text-primary)' : color}; fill: currentColor`,
+);
 ---
 
 <section class="relative">
   <div class="mb-12" data-animate>
     <h1 class="text-4xl md:text-5xl font-bold tracking-tight gradient-text">Resume</h1>
-    <p class="text-text-muted mt-3 text-base">education and work experience</p>
+    <p class="text-text-muted mt-3 text-base">the tl;dr: school, work, projects, skills, and certs</p>
   </div>
 
   <div class="mb-4" data-animate>
     <h2 class="text-xl font-semibold text-nvim-green mb-6 pl-10 md:pl-12">Education</h2>
   </div>
-  <div class="relative mb-16">
+  <div class="relative mb-24">
     <div class="absolute left-1.5 top-0 bottom-0 w-px bg-linear-to-b from-accent/50 via-timeline-line to-transparent" />
     <div class="space-y-6">
       {educations.map((edu, index) => (
@@ -36,4 +105,180 @@ const visibleExperiences = experiences.filter((exp) => !exp.hidden);
       ))}
     </div>
   </div>
+
+  <div class="mt-24 mb-6 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 pl-10 md:pl-12" data-animate>
+    <h2 class="text-xl font-semibold text-nvim-green">Projects</h2>
+    <a
+      href="/projects"
+      class="text-sm whitespace-nowrap text-nvim-blue hover:text-nvim-aqua transition-colors duration-200"
+    >
+      see all my projects
+    </a>
+  </div>
+  <div class="relative">
+    <div class="absolute left-1.5 top-0 bottom-0 w-px bg-linear-to-b from-accent/50 via-timeline-line to-transparent" />
+    <div class="space-y-6">
+      {projects.map((project) => (
+        <div class="relative pl-10 md:pl-12 group" data-animate>
+          <div class="absolute left-0 top-6 flex items-center justify-center">
+            <span class="relative w-3 h-3 rounded-full bg-timeline-dot ring-4 ring-bg-primary transition-shadow duration-300 group-hover:shadow-[0_0_12px_var(--color-timeline-dot-glow)]">
+              <span class="absolute inset-0.5 rounded-full bg-white/30" />
+            </span>
+          </div>
+          <div class="glow-card p-4 sm:p-6 transition-colors duration-300 hover:bg-bg-card-hover group/card">
+            <div class="flex items-start gap-4">
+              <div class="flex-1 min-w-0">
+                <h3 class="text-base font-semibold text-text-primary leading-snug break-words group-hover/card:text-nvim-green transition-colors duration-300">
+                  <a href={isRepoOnly(project) ? project.data.repo : `/projects/${project.id}`}>{project.data.title}</a>
+                </h3>
+                <p class="text-sm text-text-secondary mt-0.5">{project.data.language}</p>
+              </div>
+            </div>
+            <ul class="mt-5 space-y-2.5 sm:pl-16">
+              <li class="text-sm text-text-secondary leading-relaxed flex gap-3">
+                <span class="shrink-0 mt-2">
+                  <span class="block w-1 h-1 rounded-full bg-nvim-green/70" />
+                </span>
+                <span>
+                  {(projectSummaries[project.id] ?? project.data.description)
+                    .split(/\*\*(.+?)\*\*/)
+                    .map((part, i) => (i % 2 ? <strong class="font-semibold text-text-primary">{part}</strong> : part))}
+                </span>
+              </li>
+            </ul>
+            <RoleMedia
+              class="mt-5 sm:pl-16"
+              media={[
+                ...(projectPosts[project.id] ? [projectPosts[project.id]] : []),
+                {
+                  url: project.data.repo,
+                  title: project.data.repo.replace('https://github.com/', ''),
+                  description: project.data.description,
+                  image: project.data.repo.replace('https://github.com/', 'https://opengraph.githubassets.com/1/'),
+                },
+              ]}
+            />
+            <div class="flex flex-wrap gap-2 mt-5 sm:pl-16">
+              {project.data.stack.map((tag) => (
+                <span class="inline-flex items-center px-3 py-1 text-xs font-medium bg-tag-bg text-tag-text border border-tag-border">
+                  {tag}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <div class="mt-24 mb-6 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 pl-10 md:pl-12" data-animate>
+    <h2 class="text-xl font-semibold text-nvim-green">Skills</h2>
+    <a
+      href="/skills"
+      class="text-sm whitespace-nowrap text-nvim-blue hover:text-nvim-aqua transition-colors duration-200"
+    >
+      see all my skills
+    </a>
+  </div>
+  <div class="pl-10 md:pl-12" data-animate>
+    <dl class="glow-card p-5 sm:p-8 space-y-8">
+      {resumeSkillGroups.map((group) => (
+        <div class="sm:flex sm:gap-6">
+          <dt class="text-sm font-semibold text-text-primary sm:w-40 sm:shrink-0">{group.title}</dt>
+          <dd class="mt-2 sm:mt-0">
+            <ul class="flex flex-wrap gap-x-6 gap-y-3.5 text-sm text-text-secondary">
+              {group.skills.map((skill) => (
+                <li class="inline-flex items-center gap-1.5 whitespace-nowrap">
+                  {icons[skill] ? (
+                    <span class="resume-skill-icon" set:html={icons[skill]} />
+                  ) : (
+                    <span class="resume-skill-icon text-text-muted" aria-hidden="true">
+                      <span class="block w-1.5 h-1.5 border border-current" />
+                    </span>
+                  )}
+                  {skill}
+                </li>
+              ))}
+            </ul>
+          </dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+
+  <div class="mt-24 mb-6 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 pl-10 md:pl-12" data-animate>
+    <h2 class="text-xl font-semibold text-nvim-green">Awards and Certifications</h2>
+    <a
+      href="/certificates"
+      class="text-sm whitespace-nowrap text-nvim-blue hover:text-nvim-aqua transition-colors duration-200"
+    >
+      see all my certificates
+    </a>
+  </div>
+  <div class="pl-10 md:pl-12" data-animate>
+    <ul class="glow-card p-4 sm:p-6 space-y-3 text-sm text-text-secondary leading-relaxed">
+      <li class="flex items-start gap-3">
+        <img src={illiniLogo.src} alt="" width="24" height="24" class="w-6 h-6 shrink-0 object-cover" loading="lazy" />
+        <span class="min-w-0">
+          <strong class="font-semibold text-text-primary">Hackathon Winner:</strong> Awarded{' '}
+          <strong class="font-semibold text-text-primary">3rd place</strong> out of 200+ teams at the{' '}
+          <strong class="font-semibold text-text-primary">2026 Illinois Statistics Datathon</strong>
+          {' ('}
+          {datathonLinks.map((link, i) => (
+            <>
+              {i > 0 && ' · '}
+              <a href={link.href} class="text-nvim-blue hover:text-nvim-aqua transition-colors duration-200">
+                {link.label}
+              </a>
+            </>
+          ))}
+          {')'}
+        </span>
+      </li>
+      {certificateLines.map(({ lead, certs, tail, issuer }) => (
+        <li class="flex items-start gap-3">
+          <span class="w-6 h-6 shrink-0" aria-hidden="true">
+            <IssuerLogo issuer={issuer} />
+          </span>
+          <span class="min-w-0">
+            {lead}{' '}
+            {certs.map((cert, i) => (
+              <>
+                {i > 0 && (i === certs.length - 1 ? ' and ' : ', ')}
+                <a
+                  href={cert.href}
+                  class="font-semibold text-nvim-blue hover:text-nvim-aqua transition-colors duration-200"
+                >
+                  {cert.label}
+                </a>
+              </>
+            ))}{' '}
+            {tail}
+          </span>
+        </li>
+      ))}
+    </ul>
+  </div>
 </section>
+
+<style>
+  .resume-skill-icon {
+    display: inline-flex;
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .resume-skill-icon :global(svg),
+  .resume-skill-icon :global(img) {
+    width: 14px;
+    height: 14px;
+    object-fit: contain;
+  }
+
+  .resume-skill-icon :global(svg) {
+    color: color-mix(in oklab, var(--brand) 80%, var(--color-text-primary));
+  }
+</style>

@@ -30,6 +30,7 @@ export interface ExperienceRole {
   duration: string;
   description: string[];
   skills: string[];
+  media?: { url: string; title: string; description?: string; image?: string }[];
 }
 
 export interface Experience {
@@ -70,7 +71,7 @@ export const experiences: Experience[] = [
     id: '11',
     company: 'Brunswick Corporation',
     companyLogo: brunswickLogoIcon.src,
-    location: 'Urbana-Champaign, Illinois',
+    location: 'Champaign, Illinois',
     startDate: 'Aug 2026',
     endDate: 'Present',
     duration: calculateDuration('Aug 2026', 'Present'),
@@ -115,7 +116,7 @@ export const experiences: Experience[] = [
         endDate: 'Aug 2026',
         duration: calculateDuration('May 2026', 'Aug 2026'),
         description: ['summer 2026 | servicenow itsm team; ai agents and ai governance within servicenow as a PaaS 📱'],
-        skills: ['ServiceNow', 'Atlassian Suite', 'Agentic AI Development', 'Claude', 'Claude Cowork', 'Claude Code'],
+        skills: ['ServiceNow', 'Agentic AI Development', 'Claude', 'Claude Cowork', 'Claude Code'],
       },
     ],
   },
@@ -124,9 +125,9 @@ export const experiences: Experience[] = [
     company: 'Agentic AI @ UIUC',
     companyLogo: agenticAiUiucLogoIcon.src,
     location: 'Champaign, Illinois',
-    startDate: 'Feb 2026',
+    startDate: 'Aug 2026',
     endDate: 'Present',
-    duration: calculateDuration('Feb 2026', 'Present'),
+    duration: calculateDuration('Aug 2026', 'Present'),
     roles: [
       {
         title: 'president',
@@ -137,29 +138,21 @@ export const experiences: Experience[] = [
           'leading the biggest ai student organization on uiuc campus | fostering ai fluency by mimicking the build night / build sesh experience from the sf/bay to uiuc',
         ],
         skills: [],
-      },
-      {
-        title: 'member of technical staff',
-        startDate: 'Feb 2026',
-        endDate: 'Aug 2026',
-        duration: calculateDuration('Feb 2026', 'Aug 2026'),
-        description: [
-          'actively building a community that involves 200+ UIUC students building impactful AI agents that solve real world business problems via coding agents',
-        ],
-        skills: [
-          'Cursor',
-          'LLMOps',
-          'RAG',
-          'LangChain',
-          'Claude Code',
-          'Agentic AI Development',
-          'LangGraph',
-          'Docker',
-          'GitHub',
-          'Vector Databases',
-          'OpenAI Codex',
-          'MCP',
-          'Pinecone',
+        media: [
+          {
+            url: 'https://agenticaiuiuc.com/',
+            title: 'Agentic AI @ UIUC',
+            description:
+              'Student AI consultants at the University of Illinois. Real clients, shipped systems, and weekly build nights.',
+            image: '/media/agentic-ai-uiuc-site.png',
+          },
+          {
+            url: 'https://github.com/Agentic-AI-UIUC/elonmusk',
+            title: 'Agentic-AI-UIUC/elonmusk',
+            description:
+              "AI Discord bot that answers from your server's own message history, cites jump links, and respects channel permissions. Built internally for Agentic AI @ UIUC.",
+            image: 'https://opengraph.githubassets.com/1/Agentic-AI-UIUC/elonmusk',
+          },
         ],
       },
     ],
@@ -188,7 +181,6 @@ export const experiences: Experience[] = [
     id: '13',
     company: 'VoiceOS (YC P25)',
     companyLogo: voiceosLogoIcon.src,
-    location: 'San Francisco Bay Area',
     startDate: 'Sep 2026',
     endDate: 'Present',
     duration: calculateDuration('Sep 2026', 'Present'),
@@ -199,11 +191,19 @@ export const experiences: Experience[] = [
         endDate: 'Present',
         duration: calculateDuration('Sep 2026', 'Present'),
         description: [
-          'contract position via agentic ai @ uiuc | leading an engineering team within agentic ai @ uiuc',
+          '**contract position via agentic ai @ uiuc** | leading an engineering team within agentic ai @ uiuc',
           'driving voice productivity for operating systems',
           'aligning with an engineering team on product requirements and product design regarding various MCP integrations for VoiceOS (i.e. DoorDash, TikTok, GitHub, Microsoft Suite, Salesforce etc.)',
         ],
-        skills: ['Model Context Protocol (MCP)'],
+        skills: ['Agentic AI Development', 'Model Context Protocol (MCP)'],
+        media: [
+          {
+            url: 'https://github.com/Agentic-AI-UIUC/voiceos-integrations',
+            title: 'Agentic-AI-UIUC/voiceos-integrations',
+            description: 'voice os (yc p25) mcp integrations built by Agentic AI @ UIUC MTS',
+            image: 'https://opengraph.githubassets.com/1/Agentic-AI-UIUC/voiceos-integrations',
+          },
+        ],
       },
     ],
   },
@@ -220,8 +220,17 @@ export const experiences: Experience[] = [
         startDate: 'May 2026',
         endDate: 'Dec 2026',
         duration: calculateDuration('May 2026', 'Dec 2026'),
-        description: ['lore: an open source version control system designed for game developers'],
+        description: ['**lore**: an open source version control system designed for game developers'],
         skills: ['Rust', 'GitHub', 'Git', 'CI/CD', 'Version Control'],
+        media: [
+          {
+            url: 'https://github.com/EpicGames/lore/commit/ed0299b7e5dc9f88ba2c5f5931295867e54b5895',
+            title: 'lore-server: Support file:// JWKS endpoints in JWK service',
+            description: 'fixes #32 · +95 −28 in lore-server/src/auth/jwk.rs',
+            image:
+              'https://opengraph.githubassets.com/1/EpicGames/lore/commit/ed0299b7e5dc9f88ba2c5f5931295867e54b5895',
+          },
+        ],
       },
     ],
   },
@@ -242,7 +251,7 @@ export const experiences: Experience[] = [
         duration: calculateDuration('Jun 2025', 'Aug 2025'),
         description: [
           'summer 2025 | interned at client IAA (Insurance Auto Auctions) on the data science & data engineering team 🚗',
-          'google gemini and python extract important data from automobile registration documents → transform into structured JSON → load into Azure Blob Storage',
+          'google gemini and python **extract** important data from automobile registration documents → **transform** into structured JSON → **load** into Azure Blob Storage',
         ],
         skills: [
           'Google Cloud Platform',
@@ -271,9 +280,23 @@ export const experiences: Experience[] = [
         endDate: 'May 2025',
         duration: calculateDuration('Aug 2024', 'May 2025'),
         description: [
-          "ai/ml research & development - built and optimized reinforcement learning models using PyTorch, OpenAI Gym, and Unity's MLAgents framework for simulated environments",
+          "**ai/ml research & development**: built and optimized reinforcement learning models using PyTorch, OpenAI Gym, and Unity's MLAgents framework for simulated environments",
         ],
         skills: ['C#', 'Unity', '.NET', 'Python', 'Artificial Intelligence (AI)', 'Machine Learning'],
+        media: [
+          {
+            url: 'https://github.com/abhay-harpalani/vex-software',
+            title: 'abhay-harpalani/vex-software',
+            description: "github repo for the vex robotics r&d fall '24 / spring '25 project",
+            image: 'https://opengraph.githubassets.com/1/abhay-harpalani/vex-software',
+          },
+          {
+            url: 'https://github.com/kidskoding/neural-network',
+            title: 'kidskoding/neural-network',
+            description: 'I decided to create a neural network in C++ to show and explain ML, DL, and RL training',
+            image: 'https://opengraph.githubassets.com/1/kidskoding/neural-network',
+          },
+        ],
       },
     ],
   },
@@ -291,7 +314,7 @@ export const experiences: Experience[] = [
         endDate: 'Aug 2023',
         duration: calculateDuration('Sep 2018', 'Aug 2023'),
         description: ['founded and scaled an edtech platform teaching coding to 1,000+ students'],
-        skills: ['Cursor', 'Claude Code', 'Astro', 'Tailwind CSS', 'Go', 'MongoDB', 'Node.js'],
+        skills: ['Cursor', 'Claude Code', 'Astro', 'Tailwind CSS', 'Go', 'MongoDB', 'Node'],
       },
     ],
   },

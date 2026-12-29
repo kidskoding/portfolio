@@ -1,5 +1,6 @@
 import uiucLogoIcon from '../assets/illini-logo.png';
 import codepathLogoIcon from '../assets/codepath-logo.png';
+import type { ExperienceRole } from './experience';
 
 export interface Education {
   id: string;
@@ -12,6 +13,8 @@ export interface Education {
   startDate?: string;
   endDate: string;
   description?: string[];
+  coursework?: string[];
+  media?: ExperienceRole['media'];
 }
 
 export const educations: Education[] = [
@@ -25,6 +28,18 @@ export const educations: Education[] = [
     startDate: 'Aug 2024',
     endDate: 'May 2027',
     description: [],
+    coursework: [
+      'Software Design',
+      'Discrete & Data Structures',
+      'Computer Architecture',
+      'Algorithms',
+      'Programming Languages & Compilers',
+      'Artificial Intelligence',
+      'Machine Learning',
+      'Data Science',
+      'Database Systems',
+      'Data Mining',
+    ],
   },
   {
     id: '2',
@@ -32,10 +47,18 @@ export const educations: Education[] = [
     institutionLogo: codepathLogoIcon.src,
     degree: 'Technical Interview Prep',
     field: 'Data Structures & Algorithms',
-    startDate: 'Apr 2026',
+    startDate: 'Jun 2026',
     endDate: 'Aug 2026',
     description: [
       'writing optimal solutions and analyzing time and space complexity for programming problems using data structures and algorithms',
+    ],
+    media: [
+      {
+        url: '/certs/codepath-tip102.pdf',
+        title: 'CodePath Intermediate Technical Interview Prep',
+        description: 'certificate of achievement · summer 2026',
+        image: '/certs/codepath-tip102.png',
+      },
     ],
   },
 ];

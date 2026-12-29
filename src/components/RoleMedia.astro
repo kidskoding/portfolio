@@ -1,0 +1,67 @@
+---
+import type { ExperienceRole } from '../data/experience';
+
+interface Props {
+  media: NonNullable<ExperienceRole['media']>;
+  class?: string;
+}
+
+const { media, class: className } = Astro.props;
+const bareHost = (url: string | URL) => new URL(url).hostname.replace(/^www\./, '');
+const siteHost = Astro.site ? bareHost(Astro.site) : 'anirudhkonidala.dev';
+const items = media.map((item) => {
+  const isExternal = /^https?:\/\//.test(item.url);
+  return { ...item, isExternal, host: isExternal ? bareHost(item.url) : siteHost };
+});
+---
+
+<ul class:list={['flex flex-col gap-3', className]} aria-label="Media">
+  {items.map((item) => (
+    <li class="min-w-0">
+      <a
+        href={item.url}
+        target={item.isExternal ? '_blank' : undefined}
+        rel={item.isExternal ? 'noopener' : undefined}
+        class="group/media flex h-full min-h-11 items-center gap-3 border border-border-default bg-bg-secondary p-2 transition-colors duration-200 hover:border-nvim-aqua/60"
+      >
+        {item.image ? (
+          <img
+            src={item.image}
+            alt={item.title}
+            width="112"
+            height="63"
+            loading="lazy"
+            class="h-[45px] w-20 shrink-0 sm:h-[63px] sm:w-28 border border-border-default object-cover"
+          />
+        ) : (
+          <span class="flex h-[45px] w-20 shrink-0 sm:h-[63px] sm:w-28 items-center justify-center border border-border-default bg-bg-card text-nvim-fg3 transition-colors duration-200 group-hover/media:text-nvim-aqua">
+            <svg
+              class="h-5 w-5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"
+              />
+            </svg>
+          </span>
+        )}
+        <span class="min-w-0 flex-1">
+          <span class="line-clamp-1 text-sm font-medium leading-snug text-nvim-blue transition-colors duration-200 group-hover/media:text-nvim-aqua sm:line-clamp-2">
+            {item.title}
+          </span>
+          {item.description && (
+            <span class="mt-0.5 line-clamp-1 text-xs leading-snug text-text-muted">{item.description}</span>
+          )}
+          <span class="mt-0.5 block truncate text-xs text-text-muted">{item.host}</span>
+          {item.isExternal && <span class="sr-only">(opens in a new tab)</span>}
+        </span>
+      </a>
+    </li>
+  ))}
+</ul>

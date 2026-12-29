@@ -1,5 +1,6 @@
 ---
 import type { Education } from '../data/education';
+import RoleMedia from './RoleMedia.astro';
 
 interface Props {
   education: Education;
@@ -100,5 +101,11 @@ const { education, isFirst = false } = Astro.props;
         ))}
       </ul>
     )}
+    {education.coursework && education.coursework.length > 0 && (
+      <p class="mt-5 sm:pl-16 text-sm text-text-secondary leading-relaxed">
+        <strong class="font-semibold text-text-primary">Coursework:</strong> {education.coursework.join(', ')}
+      </p>
+    )}
+    {education.media && education.media.length > 0 && <RoleMedia media={education.media} class="mt-5 sm:pl-16" />}
   </div>
 </div>
