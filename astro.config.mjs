@@ -36,7 +36,7 @@ export default defineConfig({
     '/blog/vscode-to-neovim': '/blog/why-i-use-neovim-with-ai',
     '/license': '/credits',
     '/about': '/',
-    '/experience': '/resume',
+    '/resume': '/experience',
     '/projects/anikonistack': '/projects/dotagents',
   },
   integrations: [mdx(), solidJs()],

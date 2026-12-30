@@ -28,7 +28,7 @@ src/
 │   ├── ExperienceCard.astro    # Work experience timeline card
 │   ├── RoleMedia.astro         # LinkedIn-style Media row of link cards under a role (a role's optional `media` in data/experience.ts); ExperienceCard renders it between the bullets and the skill tags
 │   ├── EducationCard.astro     # Education timeline card
-│   ├── ExperienceSection.astro # Resume page body: education and work timelines, then the projects listed in `resumeProjectIds` (datathon left out: Awards covers it) as timeline cards like experience (plain-language summaries in `projectSummaries`, else the description; a repo link card, with a live site or blog post card from `projectPosts` above it), Skills (resumeSkillGroups in data/skills.ts, the author's curated subset for the resume; a brand-colored logo before each name) and Awards and Certifications (one bulleted box like the PDF resume: a hand-written datathon line, then one line each for Anthropic, Snowflake and Databricks from data/certificates.ts, each linking to its full page; /resume stands in for a PDF resume, so keep it complete
+│   ├── ExperienceSection.astro # Experience page body: Education, then Work timelines only; projects, skills and certificates have their own pages, so don't repeat them here
 │   ├── ProjectCard.astro       # Gallery tile linking to /projects/<slug>
 │   ├── CertCard.astro          # Certificate card, uses IssuerLogo.astro
 │   ├── TweetEmbed.astro        # Twitter/X embed for blog posts
@@ -48,10 +48,10 @@ src/
 │   ├── project-sort.ts # Shared gallery and case-study ordering
 │   ├── certificates.ts # Certificates; `files` holds the certificate's own file (at most one, served from public/certs/, shown as View Certificate), `courses` the sub-course certificates of a professional certificate, shown in CertCard.astro as linked boxes on a tree line. certificates.astro groups Meta and Anthropic cards under plain (non-collapsible) issuer headers
 │   ├── milestones.ts   # Career milestones, newest first; GitLog.astro (unused) shows the top five
-│   └── skills.ts       # skillGroups (full list, skills.astro tiles) and resumeSkillGroups (short list on the resume)
+│   └── skills.ts       # skillGroups (skills.astro tiles)
 ├── lib/
 │   ├── charts.ts     # Chart.js setup + per-kind config builders; colors are names resolved from --color-nvim-* at runtime, so charts follow the theme. Reads the DOM at import, so ChartFigure imports it inside onMount
-│   ├── skill-icons.ts # Skill name to logo SVG/img (Iconify plus image fallbacks); skills.astro and the resume each pass their own inline style
+│   ├── skill-icons.ts # Skill name to logo SVG/img (Iconify plus image fallbacks); skills.astro passes the inline style
 │   ├── nvim-store.ts # Solid signals the shell islands share (mode, pending keys, cmdline, help, telescope, tree, opened buffers) + sessionStorage keys; module-level, so state survives soft navigation while islands remount
 │   ├── nvim-actions.ts # Ex commands (runCommand), buffer switching/closing, :e fuzzy open, mode refresh
 │   ├── mermaid.mjs   # Sätteri mdast plugin: ```mermaid fences → inline SVG at build time (beautiful-mermaid)
@@ -62,7 +62,7 @@ src/
 │   └── BlogLayout.astro
 ├── pages/
 │   ├── index.astro    # Home: NvimIntro splash on launch, cleared by the first action to reveal the hero, featured projects, the about-me story, the latest blog post and a contact line (/about redirects here in astro.config.mjs)
-│   ├── resume.astro       # Resume page (/resume; /experience redirects here in astro.config.mjs)
+│   ├── experience.astro   # Experience page (/experience; /resume redirects here in astro.config.mjs)
 │   ├── 404.astro          # Not-found page inside the shell (E211 error, links onward); NvimChrome labels any unknown path 404.astro
 │   ├── projects.astro     # Gallery tabs, filter, and vim keys
 │   ├── projects/[...id].astro # Project case-study page
@@ -87,7 +87,7 @@ LICENSE-CONTENT       # CC BY 4.0 legal code, for blog posts and project write-u
 ## Key Conventions
 
 ### Adding work experience
-Edit `src/data/experience.ts`. Resume copy is lowercase on purpose: role titles and the first word of every bullet are lowercase, like the GitLog milestones; don't title-case them. Company names, section headings, employment types, dates and skills keep their normal casing. Each entry has a `company`, `companyLogo`, date range, and one or more `roles`. A role can carry `media` (`{ url, title, description?, image? }` list, `image` a src string like `companyLogo`): link cards to real write-ups only; external urls open in a new tab, internal paths show the site's domain. In a description bullet, a leading `summer 2027 | ` style term is bolded automatically and `**word**` bolds a word. Duration is auto-calculated via `calculateDuration()`. A company with 2+ roles stacks them on a gray dot timeline.
+Edit `src/data/experience.ts`. Experience copy is lowercase on purpose: role titles and the first word of every bullet are lowercase, like the GitLog milestones; don't title-case them. Company names, section headings, employment types, dates and skills keep their normal casing. Each entry has a `company`, `companyLogo`, date range, and one or more `roles`. A role can carry `media` (`{ url, title, description?, image? }` list, `image` a src string like `companyLogo`): link cards to real write-ups only; external urls open in a new tab, internal paths show the site's domain. In a description bullet, a leading `summer 2027 | ` style term is bolded automatically and `**word**` bolds a word. Duration is auto-calculated via `calculateDuration()`. A company with 2+ roles stacks them on a gray dot timeline.
 
 ### Adding education
 Edit `src/data/education.ts`. `startDate` is optional — if omitted, the card shows only `endDate`. `media` works as on experience roles (RoleMedia.astro); certificate files and their first-page PNG thumbnails live in `public/certs/`.
