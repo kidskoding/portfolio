@@ -28,7 +28,7 @@ src/
 │   ├── ExperienceCard.astro    # Work experience timeline card
 │   ├── RoleMedia.astro         # LinkedIn-style Media row of link cards under a role (a role's optional `media` in data/experience.ts); ExperienceCard renders it between the bullets and the skill tags
 │   ├── EducationCard.astro     # Education timeline card
-│   ├── ExperienceSection.astro # Experience page body: Work, then Education timelines only; projects, skills and certificates have their own pages, so don't repeat them here
+│   ├── ExperienceSection.astro # Experience page body: Education, then Work timelines only; projects, skills and certificates have their own pages, so don't repeat them here
 │   ├── ProjectCard.astro       # Gallery tile linking to /projects/<slug>
 │   ├── CertCard.astro          # Certificate card, uses IssuerLogo.astro
 │   ├── TweetEmbed.astro        # Twitter/X embed for blog posts

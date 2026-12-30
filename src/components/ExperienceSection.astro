@@ -10,29 +10,29 @@ const visibleExperiences = experiences.filter((exp) => !exp.hidden);
 <section class="relative">
   <div class="mb-12" data-animate>
     <h1 class="text-4xl md:text-5xl font-bold tracking-tight gradient-text">Experience</h1>
-    <p class="text-text-muted mt-3 text-base">where I've worked and what I'm studying</p>
-  </div>
-
-  <div class="mb-4" data-animate>
-    <h2 class="text-xl font-semibold text-nvim-green mb-6 pl-10 md:pl-12">Work</h2>
-  </div>
-  <div class="relative mb-24">
-    <div class="absolute left-1.5 top-0 bottom-0 w-px bg-linear-to-b from-accent/50 via-timeline-line to-transparent" />
-    <div class="space-y-6">
-      {visibleExperiences.map((exp, index) => (
-        <ExperienceCard experience={exp} isFirst={index === 0} />
-      ))}
-    </div>
+    <p class="text-text-muted mt-3 text-base">my education and work experience</p>
   </div>
 
   <div class="mb-4" data-animate>
     <h2 class="text-xl font-semibold text-nvim-green mb-6 pl-10 md:pl-12">Education</h2>
   </div>
-  <div class="relative">
+  <div class="relative mb-24">
     <div class="absolute left-1.5 top-0 bottom-0 w-px bg-linear-to-b from-accent/50 via-timeline-line to-transparent" />
     <div class="space-y-6">
       {educations.map((edu, index) => (
         <EducationCard education={edu} isFirst={index === 0} />
+      ))}
+    </div>
+  </div>
+
+  <div class="mb-4" data-animate>
+    <h2 class="text-xl font-semibold text-nvim-green mb-6 pl-10 md:pl-12">Work</h2>
+  </div>
+  <div class="relative">
+    <div class="absolute left-1.5 top-0 bottom-0 w-px bg-linear-to-b from-accent/50 via-timeline-line to-transparent" />
+    <div class="space-y-6">
+      {visibleExperiences.map((exp, index) => (
+        <ExperienceCard experience={exp} isFirst={index === 0} />
       ))}
     </div>
   </div>
